@@ -933,7 +933,7 @@
             <table class="result-breakdown">
                 <tr><td>具材ポイント</td><td>${res.ingredientPoint}</td></tr>
                 <tr><td>レシピボーナス</td><td>${res.recipePoint}</td></tr>
-                <tr><td>ダメージポイント</td><td>${isGameOver ? 'なし (0)' : (res.damagePoint > 0 ? '−' + res.damagePoint : 0)}</td></tr>
+                <tr><td>ダメージポイント</td><td>${isGameOver ? 'なし (0)' : (res.damagePoint > 0 ? '-' + res.damagePoint : 0)}</td></tr>
                 <tr><td>ゲームオーバー係数</td><td>×${res.multiplier}</td></tr>
             </table>
             <p class="result-formula">スコア ＝ (具材 ＋ レシピ － ダメージ) × 係数</p>

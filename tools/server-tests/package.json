@@ -1,0 +1,7 @@
+{
+  "name": "kobutsu-server-tests",
+  "private": true,
+  "description": "好物当て（しおや将棋サーバーの /match-game）の動作確認用テスト",
+  "scripts": { "test": "node run-all.js" },
+  "devDependencies": { "socket.io-client": "^4.8.0" }
+}

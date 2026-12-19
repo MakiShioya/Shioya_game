@@ -29,6 +29,14 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: './public'
+      # GitHub 側の一時的なエラー（No artifacts named "github-pages"）で失敗することがあるので、30秒待って1回だけやり直す（2026-12-20）
       - name: Deploy to GitHub Pages
         id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - name: Wait before retry
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+      - name: Deploy to GitHub Pages (retry)
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4

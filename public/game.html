@@ -289,6 +289,7 @@
         <div class="panel-body">
             <p id="left-text" style="margin: 0;"></p>
             <button class="btn" onclick="location.href='home.html'">ロビーへ戻る</button>
+            <button class="btn btn-sub" id="stay-btn" style="display: none;" onclick="closeModal('leftModal')">この部屋で待つ</button>
         </div>
     </div>
 </div>
@@ -316,6 +317,7 @@
 
     let currentRules = { genre: "食べ物", likesCount: 5, safesCount: 0, dislikesCount: 3, lives: 2 };
     let amILobbyReady = false, amIInputReady = false, amIMaster = false;
+    let rulesChangedNotice = false; // マスターがルールを変えて、準備OKが取り消されたとき
     let matchOver = false;      // 対戦が終わった（終局・相手の退室・満員）あとは、通信の知らせを出さない
     let oppDisconnected = false;
 
@@ -412,6 +414,23 @@
         leaveTo('home.html');
     }
 
+    // 離れている間に相手が対戦をやめていたとき（戻ってきたら新しいロビーにいる）
+    socket.on('previous match ended', (data) => {
+        const name = (data && data.name) || "相手";
+        document.getElementById('left-text').innerText = `離れている間に${name}が対戦をやめたので、前の対戦は終わりました。`;
+        document.getElementById('stay-btn').style.display = 'block';
+        openModal('leftModal');
+    });
+
+    // マスターがルールを変えたので、自分の準備OKが取り消されたとき
+    socket.on('rules changed', () => {
+        if (!amILobbyReady) return;
+        amILobbyReady = false;
+        rulesChangedNotice = true;
+        document.getElementById('player-name').disabled = false;
+        document.getElementById('lobby-ready-btn').disabled = (document.getElementById('player-name').value.trim() === "");
+    });
+
     // 相手が対戦中に退室したとき
     socket.on('opponent left', (data) => {
         matchOver = true;
@@ -461,7 +480,8 @@
             }
 
             let st = "相手を待っています";
-            if (oppInfo) {
+            if (rulesChangedNotice && !amILobbyReady) st = "ルールが変わりました。確かめて、もう一度「この設定で開始」を押してください";
+            else if (oppInfo) {
                 if (amILobbyReady && oppInfo.lobbyReady) st = "2人とも準備ができました";
                 else if (amILobbyReady) st = `${oppInfo.name}の準備を待っています`;
                 else if (oppInfo.lobbyReady) st = `${oppInfo.name}は準備ができました`;
@@ -482,6 +502,7 @@
 
     document.getElementById('lobby-ready-btn').addEventListener('click', () => {
         amILobbyReady = true;
+        rulesChangedNotice = false;
         document.querySelectorAll('#lobby-screen input, #lobby-screen select, #lobby-screen button').forEach(el => el.disabled = true);
         socket.emit('lobby ready', document.getElementById('player-name').value);
     });
