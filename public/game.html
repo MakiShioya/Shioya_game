@@ -93,7 +93,7 @@
         
         <div class="input-group">
             <label>あなたのお名前:</label>
-            <input type="text" id="player-name" placeholder="名前を入力してください">
+            <input type="text" id="player-name" placeholder="名前を入力してください" maxlength="12">
         </div>
 
         <div class="input-group">
@@ -103,7 +103,7 @@
             <!-- ★追加: ジャンル入力 -->
             <div class="flex-input" style="margin-bottom: 15px;">
                 <label style="flex:1;">ジャンル (お題):</label>
-                <input type="text" id="game-genre" placeholder="例: 食べ物" value="食べ物" style="width: auto; flex: none;">
+                <input type="text" id="game-genre" placeholder="例: 食べ物" value="食べ物" maxlength="15" style="width: auto; flex: none;">
             </div>
 
             <!-- ★修正: 選択肢を3〜10に変更 -->
@@ -159,6 +159,7 @@
             <h2 style="text-align: left;">そうでもない <span class="genre-display-text">---</span></h2>
             <div id="dislikes-container"></div>
         </div>
+        <p id="input-warning" class="status-box" style="display:none; background:#ffe0e0; color:#b71c1c;"></p>
         <button id="submit-btn" class="btn-primary" disabled>入力を完了する</button>
     </div>
 
@@ -279,10 +280,26 @@
     document.getElementById('lives-count').addEventListener('change', sendSettings);
     document.getElementById('transfer-master-btn').addEventListener('click', () => socket.emit('transfer master'));
 
+    // 部屋が満員（2人）で入れなかったとき
+    socket.on('room full', () => {
+        document.getElementById('lobby-status').innerText = "この部屋はすでに2人が入っています。別のルーム番号で入り直してください。";
+        document.querySelectorAll('#lobby-screen input, #lobby-screen select, #lobby-screen button').forEach(el => el.disabled = true);
+        socket.disconnect();
+    });
+
     socket.on('room updated', (info) => {
         const oppId = Object.keys(info.players).find(id => id !== socket.id);
         const oppInfo = oppId ? info.players[oppId] : null;
+        const wasMaster = amIMaster;
         amIMaster = (info.master === socket.id);
+        // 新しくマスターになったとき（譲渡・再読み込み）は、今のルールを入力欄に写してから操作できるようにする
+        if (amIMaster && !wasMaster && info.status === 'lobby') {
+            document.getElementById('game-genre').value = info.rules.genre;
+            document.getElementById('likes-count').value = info.rules.likesCount;
+            document.getElementById('safes-count').value = info.rules.safesCount || 0;
+            document.getElementById('dislikes-count').value = info.rules.dislikesCount;
+            document.getElementById('lives-count').value = info.rules.lives;
+        }
 
         if (info.status === 'lobby') {
             document.getElementById('master-badge').style.display = "block";
@@ -384,8 +401,37 @@
         const likes = Array.from(document.querySelectorAll('.like')).filter(i => i.value.trim() !== "");
         const safes = Array.from(document.querySelectorAll('.safe')).filter(i => i.value.trim() !== "");
         const dislikes = Array.from(document.querySelectorAll('.dislike')).filter(i => i.value.trim() !== "");
-        document.getElementById('submit-btn').disabled = !(likes.length === currentRules.likesCount && safes.length === (currentRules.safesCount || 0) && dislikes.length === currentRules.dislikesCount);
+        const allFilled = likes.length === currentRules.likesCount && safes.length === (currentRules.safesCount || 0) && dislikes.length === currentRules.dislikesCount;
+
+        // 同じ言葉が2回以上あると判定できないので、その欄を赤くして完了できないようにする
+        const inputs = Array.from(document.querySelectorAll('.like, .safe, .dislike'));
+        const counts = {};
+        inputs.forEach(i => { const v = i.value.trim(); if (v) counts[v] = (counts[v] || 0) + 1; });
+        let hasDuplicate = false;
+        inputs.forEach(i => {
+            const dup = counts[i.value.trim()] > 1;
+            if (dup) hasDuplicate = true;
+            i.style.borderColor = dup ? "#d32f2f" : "";
+            i.style.background = dup ? "#ffe0e0" : "";
+        });
+        showInputWarning(hasDuplicate ? "同じ言葉が2回以上入っています（赤い欄）。すべて違う言葉にしてください。" : "");
+
+        document.getElementById('submit-btn').disabled = !(allFilled && !hasDuplicate);
     }
+
+    function showInputWarning(message) {
+        const el = document.getElementById('input-warning');
+        el.innerText = message;
+        el.style.display = message ? 'block' : 'none';
+    }
+
+    // サーバーが入力を受け付けなかったとき：もう一度入力できるように戻す
+    socket.on('lists rejected', (data) => {
+        amIInputReady = false;
+        document.querySelectorAll('#setup-screen input').forEach(el => el.disabled = false);
+        checkInputValidity();
+        showInputWarning((data && data.message) || "入力を受け付けられませんでした。もう一度確かめてください。");
+    });
 
     document.getElementById('submit-btn').addEventListener('click', () => {
         const likes = Array.from(document.querySelectorAll('.like')).map(i => i.value.trim());
