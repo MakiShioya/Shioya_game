@@ -52,7 +52,8 @@
         .guesses li.is-dobon { background: var(--c7); color: var(--c1); }
         .legend { color: var(--c15); font-size: 0.85rem; margin-top: 4px; }
 
-        .actions { display: flex; gap: 10px; padding: 12px 16px; border-top: 2px solid var(--c2); flex-shrink: 0; }
+        .actions { display: flex; flex-wrap: wrap; gap: 10px; padding: 12px 16px; border-top: 2px solid var(--c2); flex-shrink: 0; }
+        .actions .btn-main { flex-basis: 100%; }
         .btn { flex: 1; padding: 12px 6px; background: var(--c2); color: var(--c1); border: 3px solid var(--c2); border-radius: 6px; font-size: 1.1rem; white-space: nowrap; cursor: pointer; box-shadow: 4px 4px 0 var(--c15); }
         .btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--c15); }
         .btn-sub { background: var(--c1); color: var(--c2); }
@@ -108,8 +109,9 @@
         </div>
 
         <div class="actions">
+            <button class="btn btn-main" id="rematch-btn" style="display: none;" onclick="playAgain()">もう一度遊ぶ</button>
             <button class="btn btn-sub" onclick="exportData()">データを書き出す</button>
-            <button class="btn" onclick="location.href='home.html'">ロビーへもどる</button>
+            <button class="btn btn-sub" onclick="location.href='home.html'">ロビーへもどる</button>
         </div>
     </div>
 </div>
@@ -185,6 +187,14 @@
         populatePlayerInfo('p2', data.p2, data.p1);
     } else {
         document.getElementById('result-title').innerText = "データが見つかりません";
+    }
+
+    // 同じ部屋・同じ席でもう一度（2人とも押すと、前と同じルールのロビーで会える。先手は交代）
+    if (rawResultData && rawResultData.roomId) document.getElementById('rematch-btn').style.display = 'block';
+    function playAgain() {
+        const d = rawResultData;
+        const q = new URLSearchParams({ room: d.roomId, name: d.myName || '', clientId: d.clientId || '' });
+        location.href = `game.html?${q.toString()}`;
     }
 
     function exportData() {

@@ -743,7 +743,11 @@
                     winner: data.winner,
                     reason: data.endReason,
                     myId: socket.id,
-                    finalData: data.finalData
+                    finalData: data.finalData,
+                    // 結果画面の「もう一度遊ぶ」で同じ部屋・同じ席に戻るため
+                    roomId: roomId,
+                    clientId: clientId,
+                    myName: document.getElementById('player-name').value.trim() || paramName || ""
                 };
                 sessionStorage.setItem('shioya_game_result', JSON.stringify(resultPayload));
                 window.location.href = `result.html`;
