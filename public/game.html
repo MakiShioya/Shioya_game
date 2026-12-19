@@ -252,7 +252,13 @@
         }
     });
 
-    socket.on('connect', () => socket.emit('join room', { roomId: roomId, clientId: clientId }));
+    socket.on('connect', () => {
+        socket.emit('join room', { roomId: roomId, clientId: clientId });
+        // 入室と同時に名前も送る（送らないと、入力欄を触るか準備OKを押すまで相手に「ゲスト」と表示される）
+        // ルールは送らない（再接続のときに部屋のルールを入力欄の初期値で上書きしないように）
+        const name = document.getElementById('player-name').value.trim() || (paramName || "").trim();
+        if (name) socket.emit('update rule', { playerName: name });
+    });
 
     const sendSettings = () => {
         if(amILobbyReady) return; 
