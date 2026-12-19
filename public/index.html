@@ -15,6 +15,7 @@
     <link rel="apple-touch-icon" href="image/komiya_icon.png">
 
     <style>
+        /* 色はしおやソフトの19色だけ（companion/reference/design-palette.md）。2026-12-19 に置き換え */
         @font-face {
             font-family: 'SetoFont';
             src: url('font/setofont.ttf') format('truetype');
@@ -26,7 +27,7 @@
             display: flex; flex-direction: column; align-items: center; justify-content: center;
             font-family: 'SetoFont', sans-serif; overflow: hidden;
             -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
-            background-color: #2c3e50;
+            background-color: #290F0E;
         }
 
         /* ▼ 向きに合わせて背景画像を切り替える（CSSのみで完結） */
@@ -48,28 +49,28 @@
         /* ▼▼▼ スプラッシュスクリーン ▼▼▼ */
         #splash-screen {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background-color: #432517; z-index: 99999;
+            background-color: #290F0E; z-index: 99999;
             display: flex; justify-content: center; align-items: center;
             pointer-events: auto; transition: opacity 0.5s ease; 
         }
 
         .splash-content {
-            color: #ECDBBF; font-family: "MS Mincho", serif; text-align: center;
+            color: #D5CBB7; font-family: "MS Mincho", serif; text-align: center;
             opacity: 0; transition: opacity 0.5s ease; position: absolute; width: 100%;
         }
 
         #splash-logo img { width: 60vw; max-width: 400px; height: auto; }
 
         #splash-warning { width: 90%; margin: 0 auto; }
-        .warning-text { font-size: 1.1rem; color: #ECDBBF; display: block; line-height: 2.2; }
+        .warning-text { font-size: 1.1rem; color: #D5CBB7; display: block; line-height: 2.2; }
         .spacer { margin-top: 2.5em; }
         rt { font-size: 0.5em; letter-spacing: normal; }
 
         /* ▼▼▼ メインUI（位置を中央付近に固定） ▼▼▼ */
         .tap-start {
-            font-size: 1.5rem; color: #ECDBBF; cursor: pointer;
-            text-shadow: 0 0 5px black; background: rgba(0,0,0,0.3);
-            padding: 12px 45px; border-radius: 30px;
+            font-size: 1.5rem; color: #D5CBB7; cursor: pointer;
+            background: rgba(41, 15, 14, 0.7); border: 3px solid #D5CBB7;
+            padding: 10px 40px; border-radius: 6px;
             /* 画面の中央やや下に配置 */
             margin-top: 30vh;
             opacity: 0; pointer-events: none; transition: opacity 0.8s ease;
@@ -83,7 +84,7 @@
 
         .copyright {
             position: absolute; bottom: 15px; width: 100%; text-align: center;
-            color: rgba(236, 219, 191, 0.8); font-size: 0.8rem; line-height: 1.5;
+            color: #D5CBB7; font-size: 0.8rem; text-shadow: 1px 1px 0 #290F0E; line-height: 1.5;
             pointer-events: none; z-index: 5; opacity: 0; transition: opacity 0.8s ease;
         }
     </style>

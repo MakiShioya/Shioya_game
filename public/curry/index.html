@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#432517">
+<meta name="theme-color" content="#290F0E">
 <title>ぐらぐらカレーづくり - しおやミニゲーム</title>
 <link rel="icon" href="../image/komiya_icon.png">
 <link rel="preload" href="/font/setofont.ttf" as="font" type="font/ttf" crossorigin>
@@ -14,14 +14,16 @@
         font-display: swap;
     }
 
+    /* 色はしおやソフトの19色だけ（companion/reference/design-palette.md）。2026-12-19 に置き換え。
+       具材・アイテムなどの絵（png）は塩谷さんの手描きの作品なので、描いたままの色で使う。 */
     :root {
-        --base-brown: #432517;
-        --mid-brown: #8b5a2b;
-        --base-beige: #ECDBBF;
-        --paper: #fff8e7;
-        --accent-orange: #ff9800;
-        --accent-pink: #e91e63;
-        --accent-green: #2ecc71;
+        --base-brown: #290F0E;
+        --mid-brown: #655534;
+        --base-beige: #B4A380;
+        --paper: #D5CBB7;
+        --accent-orange: #BD8311;
+        --accent-pink: #96430F;
+        --accent-green: #7E9963;
         /* 手描きっぽく少しゆがんだ角丸（素材の絵の線に合わせる） */
         --wobble: 16px 20px 15px 19px / 19px 15px 20px 16px;
     }
@@ -37,11 +39,7 @@
 
     body {
         /* ゲーム画面の外側：木の板のような濃い茶色 */
-        background-color: #3a2316;
-        background-image:
-            radial-gradient(ellipse at center, rgba(255, 220, 160, 0.10) 0%, rgba(0, 0, 0, 0.35) 100%),
-            repeating-linear-gradient(90deg, rgba(0,0,0,0.10) 0 3px, transparent 3px 140px),
-            repeating-linear-gradient(90deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 23px);
+        background-color: #290F0E;
         color: var(--base-brown);
         display: flex;
         justify-content: center;
@@ -64,7 +62,7 @@
         background: var(--paper);
         border: 5px solid var(--base-brown);
         border-radius: 22px 26px 21px 25px / 25px 21px 26px 22px;
-        box-shadow: 0 0 0 4px #c98f5a, 0 0 0 7px var(--base-brown), 0 14px 40px rgba(0, 0, 0, 0.55);
+        box-shadow: 0 0 0 4px #84795A, 0 0 0 7px var(--base-brown), 8px 8px 0 7px rgba(41, 15, 14, 0.5);
         overflow: hidden;
         touch-action: none;
         container-type: inline-size; /* 中の文字をゲーム画面の大きさに合わせて伸縮させる */
@@ -106,7 +104,7 @@
         flex-direction: column;
         justify-content: center;
         align-items: center;
-        background: radial-gradient(ellipse at center, rgba(67, 37, 23, 0.35) 0%, rgba(67, 37, 23, 0.78) 100%);
+        background: rgba(41, 15, 14, 0.6);
         backdrop-filter: blur(3px);
         -webkit-backdrop-filter: blur(3px);
         padding: 3%;
@@ -120,7 +118,7 @@
         flex-direction: column;
         justify-content: center;
         align-items: center;
-        background: rgba(67, 37, 23, 0.82);
+        background: rgba(41, 15, 14, 0.82);
         backdrop-filter: blur(4px);
         -webkit-backdrop-filter: blur(4px);
         padding: 3%;
@@ -161,7 +159,7 @@
         padding: 22px;
         padding: 2.8cqw 3.2cqw;
         text-align: center;
-        box-shadow: 0 6px 0 var(--base-brown), 0 14px 30px rgba(0, 0, 0, 0.35);
+        box-shadow: 0 6px 0 var(--base-brown);
         width: 100%;
         max-width: 560px;
         max-width: 74cqw;
@@ -202,7 +200,7 @@
             0 6px 0 var(--base-brown);
         margin-bottom: 1.2cqw;
     }
-    .title-text small { display: block; font-size: 0.55em; color: #fff3dc; }
+    .title-text small { display: block; font-size: 0.55em; color: #D5CBB7; }
 
     /* タイトル画面の絵（鍋のまわりを具材がふわふわ回る） */
     #titleArt {
@@ -226,7 +224,7 @@
         right: 12%;
         bottom: 0;
         height: 1.6cqw;
-        background: #d39a62;
+        background: #BD8311;
         border: 3px solid var(--base-brown);
         border-radius: 999px;
         animation: seesawTilt 2.4s ease-in-out infinite;
@@ -236,7 +234,7 @@
         width: 7.5cqw;
         z-index: 2;
         animation: floaty 3s ease-in-out infinite, spin 8s linear infinite;
-        filter: drop-shadow(0 3px 0 rgba(67,37,23,0.25));
+        filter: drop-shadow(0 3px 0 rgba(41, 15, 14,0.25));
     }
     @keyframes potWobble {
         0%, 100% { transform: translateX(-50%) rotate(-4deg); }
@@ -275,31 +273,30 @@
     .result-tray span {
         width: 8cqw;
         aspect-ratio: 1;
-        background: #fff;
-        border: 3px dashed rgba(67, 37, 23, 0.35);
+        background: #D5CBB7;
+        border: 3px dashed rgba(41, 15, 14, 0.35);
         border-radius: 14px;
         display: flex;
         align-items: center;
         justify-content: center;
     }
-    .result-tray span.filled { border-style: solid; border-color: var(--base-brown); background: #fff3dc; }
+    .result-tray span.filled { border-style: solid; border-color: var(--base-brown); background: #B4A380; }
     .result-tray img { width: 82%; animation: popIn 0.35s cubic-bezier(.2, 1.6, .5, 1) both; }
     @keyframes popIn { from { transform: scale(0) rotate(-40deg); } to { transform: scale(1) rotate(0); } }
 
     .result-recipe {
         display: inline-block;
         background: var(--accent-orange);
-        color: #fff;
+        color: var(--base-brown);
         border: 3px solid var(--base-brown);
         border-radius: var(--wobble);
         padding: 0.3em 1.2em;
         font-size: 1.3rem;
         font-size: max(15px, 3.2cqw);
-        text-shadow: 0 2px 0 rgba(67, 37, 23, 0.5);
         box-shadow: 0 4px 0 var(--base-brown);
         margin-bottom: 1.2cqw;
     }
-    .result-recipe.none { background: #b9a48a; }
+    .result-recipe.none { background: #B4A380; }
     .result-score {
         font-size: 1.2rem;
         font-size: max(14px, 2.8cqw);
@@ -308,7 +305,7 @@
     .result-score strong {
         font-size: 2.4em;
         color: var(--accent-pink);
-        text-shadow: 2px 2px 0 #fff, 4px 4px 0 rgba(67, 37, 23, 0.25);
+        text-shadow: 2px 2px 0 #D5CBB7, 4px 4px 0 rgba(41, 15, 14, 0.25);
         margin-right: 0.15em;
     }
     .result-breakdown {
@@ -316,18 +313,18 @@
         border-collapse: collapse;
         font-size: 0.95rem;
         font-size: max(11px, 1.9cqw);
-        background: #fff;
+        background: #D5CBB7;
         border: 2px solid var(--base-brown);
         border-radius: 12px;
         overflow: hidden;
     }
-    .result-breakdown td { padding: 0.3em 1em; border-bottom: 1px dashed rgba(67, 37, 23, 0.25); }
+    .result-breakdown td { padding: 0.3em 1em; border-bottom: 1px dashed rgba(41, 15, 14, 0.25); }
     .result-breakdown tr:last-child td { border-bottom: none; }
     .result-breakdown td:last-child { text-align: right; font-weight: bold; }
     .result-formula { font-size: max(10px, 1.6cqw); color: var(--mid-brown); margin-top: 0.8cqw; }
 
-    .modal-card.is-gameover { background: #eee6da; }
-    .modal-card.is-gameover .title-text { color: #9fb3c8; }
+    .modal-card.is-gameover { background: #B4A380; }
+    .modal-card.is-gameover .title-text { color: #639995; }
 
     /* メニュー内の区切り */
     .menu-title {
@@ -337,17 +334,15 @@
         color: var(--base-brown);
     }
     .menu-section {
-        background: #fff;
-        border: 3px solid var(--base-brown);
-        border-radius: var(--wobble);
-        padding: 1.6cqw 2cqw;
+        border-top: 2px dashed #B4A380;
+        padding: 1.6cqw 0.4cqw;
         margin-bottom: 1.6cqw;
         text-align: left;
     }
     .menu-section h3 {
         display: inline-block;
-        color: #fff;
-        background: var(--accent-pink);
+        color: var(--base-brown);
+        background: #639995;
         border: 2px solid var(--base-brown);
         border-radius: 999px;
         padding: 0.1em 0.9em;
@@ -374,9 +369,9 @@
     }
     .legend-row .icons { display: flex; gap: 0.4cqw; flex-shrink: 0; }
     .legend-row img { width: 4.6cqw; min-width: 26px; }
-    .legend-row.good { background: #fff3dc; }
-    .legend-row.power { background: #fff6c8; }
-    .legend-row.bad { background: #eadff0; }
+    .legend-row.good { background: rgba(126, 153, 99, 0.3); }
+    .legend-row.power { background: rgba(191, 167, 95, 0.4); }
+    .legend-row.bad { background: rgba(135, 99, 153, 0.3); }
     .legend-row b { white-space: nowrap; }
 
     /* レシピ一覧 */
@@ -385,13 +380,13 @@
         align-items: center;
         gap: 1cqw;
         padding: 0.5cqw 0;
-        border-bottom: 1px dashed rgba(67, 37, 23, 0.25);
+        border-bottom: 1px dashed rgba(41, 15, 14, 0.25);
     }
     .recipe-list li:last-child { border-bottom: none; }
     .recipe-list .r-name { font-weight: bold; min-width: 11em; }
     .recipe-list .r-pt {
         background: var(--accent-orange);
-        color: #fff;
+        color: var(--base-brown);
         border-radius: 999px;
         padding: 0 0.6em;
         font-size: 0.9em;
@@ -428,22 +423,21 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        color: #fff;
+        color: var(--base-brown);
         background: var(--accent-orange);
-        text-shadow: 0 2px 0 rgba(67, 37, 23, 0.55);
         letter-spacing: 0.05em;
     }
     .btn:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); }
     .btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 var(--base-brown); }
     .btn:disabled {
-        background: #b9a48a;
-        color: #f3eadb;
-        box-shadow: 0 5px 0 #7d6a55;
-        border-color: #7d6a55;
+        background: #B4A380;
+        color: #655534;
+        box-shadow: 0 5px 0 #84795A;
+        border-color: #84795A;
         cursor: not-allowed;
     }
     .btn.small { font-size: max(12px, 2cqw); padding: 0.5em 1.2em; }
-    .btn.sub { background: var(--base-beige); color: var(--base-brown); text-shadow: none; }
+    .btn.sub { background: #D5CBB7; color: var(--base-brown); }
     .btn.on { background: var(--accent-green); }
 
     /* スマホを縦に持っているときの案内（横持ち向けのゲームなので） */
@@ -452,7 +446,7 @@
         position: fixed;
         inset: 0;
         z-index: 100;
-        background: rgba(43, 24, 14, 0.92);
+        background: rgba(41, 15, 14, 0.92);
         justify-content: center;
         align-items: center;
         padding: 24px;
@@ -465,7 +459,7 @@
         margin: 6px auto 0;
         border: 4px solid var(--base-brown);
         border-radius: 10px;
-        background: #fff3dc;
+        background: #D5CBB7;
         position: relative;
         animation: turnPhone 2.2s ease-in-out infinite;
     }
@@ -552,7 +546,7 @@
                 <h3>操作設定</h3>
                 <div style="text-align: center; margin-top: 0.6cqw;">
                     <button id="tiltBtn" class="btn small">スマホの傾き操作をオンにする</button>
-                    <p style="font-size: max(11px, 1.6cqw); margin-top: 0.8cqw; color: #8b7a66;">スマートフォンのブラウザでのみ動作します</p>
+                    <p style="font-size: max(11px, 1.6cqw); margin-top: 0.8cqw; color: #655534;">スマートフォンのブラウザでのみ動作します</p>
                 </div>
             </div>
 
@@ -1126,13 +1120,13 @@
     // ゲームの計算（動き・当たり判定・点数）には一切影響しない。
     // =================================================================
 
-    const BROWN = '#432517';
+    const BROWN = '#290F0E';
     const INGREDIENTS = {
-        1: { name: '玉ねぎ', src: 'onion.png', color: '#e8955a', textColor: '#e07b35' },
-        2: { name: 'とり肉', src: 'chicken.png', color: '#f0a99a', textColor: '#e2585a' },
-        3: { name: 'スパイス', src: 'spice1.png', color: '#9a6b4f', textColor: '#8d5a3b' },
-        4: { name: 'にんじん', src: 'carrot.png', color: '#ff7a2a', textColor: '#f4621a' },
-        5: { name: 'スパイス２', src: 'spice2.png', color: '#f5c542', textColor: '#e0a400' }
+        1: { name: '玉ねぎ', src: 'onion.png', color: '#876399', textColor: '#573866' },
+        2: { name: 'とり肉', src: 'chicken.png', color: '#994C4C', textColor: '#812727' },
+        3: { name: 'スパイス', src: 'spice1.png', color: '#84795A', textColor: '#655534' },
+        4: { name: 'にんじん', src: 'carrot.png', color: '#BD8311', textColor: '#96430F' },
+        5: { name: 'スパイス２', src: 'spice2.png', color: '#BFA75F', textColor: '#9B8030' }
     };
     const drawPotW = potWidth * renderScale;   // 鍋の絵の幅
     const drawPotH = potHeight * renderScale;  // 鍋の絵の高さ
@@ -1163,7 +1157,7 @@
     }
 
     function addParticle(p) {
-        particles.push(Object.assign({ vx: 0, vy: 0, life: 30, age: 0, size: 6, gravity: 0, color: '#fff' }, p));
+        particles.push(Object.assign({ vx: 0, vy: 0, life: 30, age: 0, size: 6, gravity: 0, color: '#D5CBB7' }, p));
     }
 
     function burst(x, y, color, count, speed) {
@@ -1195,28 +1189,28 @@
             potSquash = 1;
             const ing = INGREDIENTS[item.subType];
             burst(item.x, item.y, ing.color, 12, 4.5);
-            burst(item.x, item.y, '#fff7c2', 6, 3);
+            burst(item.x, item.y, '#BFA75F', 6, 3);
             floatText(top.x, top.y - 20, ing.name + '！', ing.textColor);
         } else if (item.category === 'powerup') {
             const ring = { type: 'ring', x: item.x, y: item.y, life: 28, size: 10 };
             if (item.subType === 1) {
-                addParticle(Object.assign(ring, { color: '#ffc107' }));
-                burst(item.x, item.y, '#ffd54f', 14, 5);
-                floatText(top.x, top.y - 20, 'かそく！', '#f9a825');
+                addParticle(Object.assign(ring, { color: '#BFA75F' }));
+                burst(item.x, item.y, '#BFA75F', 14, 5);
+                floatText(top.x, top.y - 20, 'かそく！', '#9B8030');
             } else if (item.subType === 2) {
                 fireActive = true;
-                addParticle(Object.assign(ring, { color: '#ff7043' }));
-                burst(item.x, item.y, '#ff8a50', 14, 5);
-                floatText(top.x, top.y - 20, 'むてき！', '#f4511e');
+                addParticle(Object.assign(ring, { color: '#BD8311' }));
+                burst(item.x, item.y, '#BD8311', 14, 5);
+                floatText(top.x, top.y - 20, 'むてき！', '#96430F');
             } else {
-                addParticle(Object.assign(ring, { color: '#ec407a' }));
-                burst(item.x, item.y, '#f48fb1', 14, 5);
-                floatText(top.x, top.y - 20, lives < maxLives ? 'ライフ＋1' : 'ライフ満タン', '#d81b60');
+                addParticle(Object.assign(ring, { color: '#994C4C' }));
+                burst(item.x, item.y, '#994C4C', 14, 5);
+                floatText(top.x, top.y - 20, lives < maxLives ? 'ライフ＋1' : 'ライフ満タン', '#812727');
             }
         } else if (item.category === 'obstacle') {
             if (invincibleFrames > 0) {
-                puff(item.x, item.y, 'rgba(120, 90, 140, 0.55)', 6);
-                floatText(item.x, item.y - 10, 'ガード！', '#7e57c2');
+                puff(item.x, item.y, 'rgba(135, 99, 153, 0.55)', 6);
+                floatText(item.x, item.y - 10, 'ガード！', '#573866');
             }
         }
     }
@@ -1226,8 +1220,8 @@
         shakeFrames = 18;
         damageFlash = 1;
         const p = potToWorld(0, -drawPotH / 2);
-        puff(p.x, p.y, 'rgba(90, 70, 80, 0.55)', 10);
-        floatText(p.x, p.y - 40, fellOff ? 'おっとっと！' : 'いたっ！', '#e53935');
+        puff(p.x, p.y, 'rgba(132, 121, 90, 0.55)', 10);
+        floatText(p.x, p.y - 40, fellOff ? 'おっとっと！' : 'いたっ！', '#812727');
     }
 
     // 演出の時間を進める（ゲーム中だけ、ゲームと同じ 1/60 秒刻みで呼ぶ）
@@ -1247,12 +1241,12 @@
         // 炎むてき中：鍋のまわりに火の粉
         if (fireActive && fxFrame % 3 === 0) {
             const p = potToWorld((Math.random() - 0.5) * drawPotW * 1.1, -Math.random() * drawPotH);
-            addParticle({ type: 'spark', x: p.x, y: p.y, vx: (Math.random() - 0.5) * 0.8, vy: -1.5 - Math.random(), life: 24, size: 4 + Math.random() * 3, color: Math.random() < 0.5 ? '#ff7043' : '#ffca28' });
+            addParticle({ type: 'spark', x: p.x, y: p.y, vx: (Math.random() - 0.5) * 0.8, vy: -1.5 - Math.random(), life: 24, size: 4 + Math.random() * 3, color: Math.random() < 0.5 ? '#BD8311' : '#BFA75F' });
         }
         // 加速中：鍋のまわりに小さな稲妻のキラキラ
         if (boostFrames > 0 && fxFrame % 5 === 0) {
             const p = potToWorld((Math.random() - 0.5) * drawPotW * 1.2, -Math.random() * drawPotH * 1.2);
-            addParticle({ type: 'spark', x: p.x, y: p.y, vx: (Math.random() - 0.5) * 2, vy: (Math.random() - 0.5) * 2, life: 16, size: 4 + Math.random() * 3, color: '#ffd600' });
+            addParticle({ type: 'spark', x: p.x, y: p.y, vx: (Math.random() - 0.5) * 2, vy: (Math.random() - 0.5) * 2, life: 16, size: 4 + Math.random() * 3, color: '#BFA75F' });
         }
 
         particles.forEach(p => {
@@ -1306,14 +1300,11 @@
     // 背景：カレー屋さんの壁・のれん・カウンター（一度だけ描いて使い回す）
     function drawBackground(c) {
         // 壁
-        const wall = c.createLinearGradient(0, 0, 0, 540);
-        wall.addColorStop(0, '#fff8e6');
-        wall.addColorStop(1, '#f6e1bc');
-        c.fillStyle = wall;
+        c.fillStyle = '#D5CBB7';
         c.fillRect(0, 0, W, H);
 
         // 壁のタイル（うすく）
-        c.strokeStyle = 'rgba(170, 120, 70, 0.12)';
+        c.strokeStyle = 'rgba(180, 163, 128, 0.45)';
         c.lineWidth = 2;
         for (let x = 0; x <= W; x += 50) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, 540); c.stroke(); }
         for (let y = 40; y <= 540; y += 50) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
@@ -1324,26 +1315,26 @@
         for (let i = 0; i < panels; i++) {
             const x = nx + i * pw + 3;
             roundRectPath(c, x, -12, pw - 6, 70, 10);
-            c.fillStyle = '#e9b26e';
+            c.fillStyle = '#96430F';
             c.fill();
             c.lineWidth = 3;
-            c.strokeStyle = 'rgba(67, 37, 23, 0.55)';
+            c.strokeStyle = 'rgba(41, 15, 14, 0.55)';
             c.stroke();
-            c.fillStyle = 'rgba(255, 248, 230, 0.9)';
+            c.fillStyle = 'rgba(213, 203, 183, 0.9)';
             c.font = 'bold 28px SetoFont, sans-serif';
             c.textAlign = 'center';
             c.textBaseline = 'middle';
             c.fillText(chars[i], x + (pw - 6) / 2, 30);
         }
         c.lineCap = 'round';
-        c.strokeStyle = 'rgba(67, 37, 23, 0.7)';
+        c.strokeStyle = 'rgba(41, 15, 14, 0.7)';
         c.lineWidth = 6;
         c.beginPath(); c.moveTo(nx - 12, 6); c.lineTo(nx + nw + 12, 6); c.stroke();
 
         // 木のカウンター
-        c.fillStyle = '#c98f5a';
+        c.fillStyle = '#84795A';
         c.fillRect(0, 540, W, 60);
-        c.strokeStyle = 'rgba(120, 70, 35, 0.35)';
+        c.strokeStyle = 'rgba(41, 15, 14, 0.35)';
         c.lineWidth = 2;
         [562, 582].forEach(y => { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); });
         [130, 330, 470, 690].forEach(x => { c.beginPath(); c.moveTo(x, 540); c.lineTo(x, 600); c.stroke(); });
@@ -1351,12 +1342,6 @@
         c.lineWidth = 4;
         c.beginPath(); c.moveTo(0, 540); c.lineTo(W, 540); c.stroke();
 
-        // 四隅をほんのり暗く
-        const v = c.createRadialGradient(400, 300, 220, 400, 300, 560);
-        v.addColorStop(0, 'rgba(67, 37, 23, 0)');
-        v.addColorStop(1, 'rgba(67, 37, 23, 0.16)');
-        c.fillStyle = v;
-        c.fillRect(0, 0, W, H);
     }
 
     // 落ちてくる物の後ろの「しるし」：具材＝白い光、アイテム＝金色のキラキラ、おじゃま＝紫の影
@@ -1364,33 +1349,33 @@
         if (item.category === 'ingredient') {
             ctx.beginPath();
             ctx.arc(0, 0, 27, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+            ctx.fillStyle = 'rgba(189, 131, 17, 0.18)';
             ctx.fill();
             ctx.lineWidth = 3;
-            ctx.strokeStyle = 'rgba(255, 160, 50, 0.7)';
+            ctx.strokeStyle = 'rgba(189, 131, 17, 0.7)';
             ctx.stroke();
         } else if (item.category === 'powerup') {
             const r = 27 + Math.sin(t * 6 + item.x) * 2.5;
             ctx.beginPath();
             ctx.arc(0, 0, r, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(255, 240, 160, 0.85)';
+            ctx.fillStyle = 'rgba(191, 167, 95, 0.6)';
             ctx.fill();
             ctx.lineWidth = 3;
-            ctx.strokeStyle = '#ffc107';
+            ctx.strokeStyle = '#BFA75F';
             ctx.stroke();
             for (let i = 0; i < 4; i++) {
                 const a = t * 2 + (Math.PI / 2) * i;
-                drawStar(Math.cos(a) * (r + 7), Math.sin(a) * (r + 7), 4.5, '#ffb300');
+                drawStar(Math.cos(a) * (r + 7), Math.sin(a) * (r + 7), 4.5, '#BD8311');
             }
         } else {
             ctx.beginPath();
             ctx.arc(0, 0, 28, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(70, 35, 85, 0.30)';
+            ctx.fillStyle = 'rgba(87, 56, 102, 0.30)';
             ctx.fill();
             ctx.lineWidth = 2.5;
             ctx.setLineDash([6, 5]);
             ctx.lineDashOffset = -t * 25;
-            ctx.strokeStyle = 'rgba(70, 35, 85, 0.65)';
+            ctx.strokeStyle = 'rgba(87, 56, 102, 0.65)';
             ctx.stroke();
             ctx.setLineDash([]);
         }
@@ -1419,13 +1404,13 @@
         ctx.quadraticCurveTo(400, 498, 408, 506);
         ctx.lineTo(432, 542);
         ctx.closePath();
-        ctx.fillStyle = '#9a6a3c';
+        ctx.fillStyle = '#655534';
         ctx.fill();
         ctx.lineWidth = 4;
         ctx.strokeStyle = BROWN;
         ctx.lineJoin = 'round';
         ctx.stroke();
-        ctx.strokeStyle = 'rgba(67, 37, 23, 0.35)';
+        ctx.strokeStyle = 'rgba(41, 15, 14, 0.35)';
         ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(386, 528); ctx.lineTo(414, 528); ctx.stroke();
     }
@@ -1434,10 +1419,10 @@
     function drawPlank(t) {
         const half = platformWidth / 2;
         roundRectPath(ctx, -half - 8, -1, platformWidth + 16, 15, 7.5);
-        ctx.fillStyle = '#d9a06a';
+        ctx.fillStyle = '#BD8311';
         ctx.fill();
         // 木目
-        ctx.strokeStyle = 'rgba(140, 80, 35, 0.4)';
+        ctx.strokeStyle = 'rgba(150, 67, 15, 0.4)';
         ctx.lineWidth = 2;
         [[-250, -150, 5], [-90, 30, 9], [80, 210, 4], [230, 285, 8]].forEach(([a, b, y]) => {
             ctx.beginPath(); ctx.moveTo(a, y); ctx.lineTo(b, y); ctx.stroke();
@@ -1449,7 +1434,7 @@
             const a = k * (0.35 + 0.35 * Math.sin(t * 14));
             const x0 = side > 0 ? half - 50 : -half - 8;
             roundRectPath(ctx, x0, -1, 58, 15, 7.5);
-            ctx.fillStyle = `rgba(229, 57, 53, ${a})`;
+            ctx.fillStyle = `rgba(153, 76, 76, ${a})`;
             ctx.fill();
         }
         roundRectPath(ctx, -half - 8, -1, platformWidth + 16, 15, 7.5);
@@ -1463,7 +1448,7 @@
         // 加速中：進む向きと反対側にスピード線
         if (boostFrames > 0 && Math.abs(vd) > 0.5) {
             const dir = -Math.sign(vd);
-            ctx.strokeStyle = 'rgba(255, 193, 7, 0.8)';
+            ctx.strokeStyle = 'rgba(191, 167, 95, 0.8)';
             ctx.lineWidth = 3;
             ctx.lineCap = 'round';
             for (let i = 0; i < 3; i++) {
@@ -1475,10 +1460,7 @@
         }
         // 炎むてき中：鍋のまわりがぼうっと光る
         if (fireActive && invincibleFrames > 0) {
-            const g = ctx.createRadialGradient(0, -drawPotH / 2, 10, 0, -drawPotH / 2, 72);
-            g.addColorStop(0, `rgba(255, 140, 50, ${0.45 + 0.15 * Math.sin(t * 10)})`);
-            g.addColorStop(1, 'rgba(255, 140, 50, 0)');
-            ctx.fillStyle = g;
+            ctx.fillStyle = `rgba(189, 131, 17, ${0.28 + 0.1 * Math.sin(t * 10)})`;
             ctx.beginPath(); ctx.arc(0, -drawPotH / 2, 72, 0, Math.PI * 2); ctx.fill();
         }
 
@@ -1525,10 +1507,10 @@
                 ctx.globalAlpha = Math.max(0, Math.min(1, k * 4) * (1 - k) * 0.8);
                 ctx.beginPath();
                 ctx.arc(p.x, p.y, p.size * (0.6 + k * 0.9), 0, Math.PI * 2);
-                ctx.fillStyle = '#ffffff';
+                ctx.fillStyle = '#D5CBB7';
                 ctx.fill();
                 ctx.lineWidth = 2;
-                ctx.strokeStyle = 'rgba(150, 110, 80, 0.3)';
+                ctx.strokeStyle = 'rgba(132, 121, 90, 0.6)';
                 ctx.stroke();
             } else if (p.type === 'ring') {
                 ctx.beginPath();
@@ -1545,7 +1527,7 @@
                 ctx.textBaseline = 'middle';
                 ctx.lineJoin = 'round';
                 ctx.lineWidth = 7;
-                ctx.strokeStyle = '#fff';
+                ctx.strokeStyle = '#D5CBB7';
                 ctx.strokeText(p.text, 0, 0);
                 ctx.lineWidth = 3;
                 ctx.strokeStyle = BROWN;
@@ -1560,7 +1542,7 @@
     // 画面左上の表示：ライフと、集めた具材の「お盆」、効果の残り時間
     function drawHUD() {
         roundRectPath(ctx, 14, 12, 252, 104, 16);
-        ctx.fillStyle = 'rgba(255, 249, 235, 0.93)';
+        ctx.fillStyle = 'rgba(213, 203, 183, 0.93)';
         ctx.fill();
         ctx.lineWidth = 3;
         ctx.strokeStyle = BROWN;
@@ -1580,18 +1562,18 @@
             const y = 56;
             roundRectPath(ctx, x, y, 41, 46, 10);
             const filled = potContents[i] !== undefined;
-            ctx.fillStyle = filled ? '#fff3dc' : 'rgba(236, 219, 191, 0.45)';
+            ctx.fillStyle = filled ? '#D5CBB7' : 'rgba(180, 163, 128, 0.45)';
             ctx.fill();
             ctx.lineWidth = 2.5;
             if (!filled) ctx.setLineDash([5, 4]);
-            ctx.strokeStyle = filled ? BROWN : 'rgba(67, 37, 23, 0.4)';
+            ctx.strokeStyle = filled ? BROWN : 'rgba(41, 15, 14, 0.4)';
             ctx.stroke();
             ctx.setLineDash([]);
             if (filled) {
                 const img = images['ing' + potContents[i]];
                 if (img && img.complete) ctx.drawImage(img, x + 3, y + 5, 35, 35);
             } else {
-                ctx.fillStyle = 'rgba(67, 37, 23, 0.3)';
+                ctx.fillStyle = 'rgba(41, 15, 14, 0.3)';
                 ctx.font = 'bold 18px SetoFont, sans-serif';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
@@ -1602,25 +1584,25 @@
         // 効果の残り時間（ゲージ）
         let gy = 126;
         if (boostFrames > 0) {
-            drawGauge(gy, images['power1'], boostFrames / 600, '#ffc107', 'かそく', boostFrames / 60);
+            drawGauge(gy, images['power1'], boostFrames / 600, '#BFA75F', 'かそく', boostFrames / 60);
             gy += 36;
         }
         if (invincibleFrames > 0) {
             const max = fireActive ? 300 : damageInvincibilityFrames;
-            drawGauge(gy, fireActive ? images['power2'] : images['life'], Math.min(1, invincibleFrames / max), fireActive ? '#ff7043' : '#f48fb1', 'むてき', invincibleFrames / 60);
+            drawGauge(gy, fireActive ? images['power2'] : images['life'], Math.min(1, invincibleFrames / max), fireActive ? '#BD8311' : '#994C4C', 'むてき', invincibleFrames / 60);
         }
     }
 
     function drawGauge(y, icon, ratio, color, label, seconds) {
         roundRectPath(ctx, 14, y, 200, 30, 15);
-        ctx.fillStyle = 'rgba(255, 249, 235, 0.93)';
+        ctx.fillStyle = 'rgba(213, 203, 183, 0.93)';
         ctx.fill();
         ctx.lineWidth = 2.5;
         ctx.strokeStyle = BROWN;
         ctx.stroke();
         if (icon && icon.complete) ctx.drawImage(icon, 20, y + 3, 24, 24);
         roundRectPath(ctx, 50, y + 9, 110, 12, 6);
-        ctx.fillStyle = 'rgba(67, 37, 23, 0.15)';
+        ctx.fillStyle = 'rgba(41, 15, 14, 0.15)';
         ctx.fill();
         if (ratio > 0) {
             roundRectPath(ctx, 50, y + 9, Math.max(12, 110 * ratio), 12, 6);
@@ -1639,7 +1621,7 @@
         const tilt = ((mouseX - 400) / 400) * maxTilt;
 
         ctx.save();
-        ctx.fillStyle = '#f6e1bc';
+        ctx.fillStyle = '#D5CBB7';
         ctx.fillRect(0, 0, W, H);
         // ダメージ時は画面をゆらす
         if (shakeFrames > 0) {
@@ -1689,7 +1671,7 @@
 
         // ダメージ時の赤いフラッシュ
         if (damageFlash > 0.02) {
-            ctx.fillStyle = `rgba(229, 57, 53, ${damageFlash * 0.28})`;
+            ctx.fillStyle = `rgba(153, 76, 76, ${damageFlash * 0.28})`;
             ctx.fillRect(0, 0, W, H);
         }
 
