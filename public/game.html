@@ -118,6 +118,11 @@
         .rules { margin: 0; padding-left: 1.3em; line-height: 1.6; }
         .rules li { margin-bottom: 6px; }
 
+        /* 通信の知らせ（画面の下に出る帯） */
+        .notice { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 200; max-width: 540px; margin: 0 auto; display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--c2); color: var(--c1); border: 3px solid var(--c1); border-radius: 6px; }
+        .notice p { flex: 1; margin: 0; font-size: 1rem; }
+        .notice button { flex-shrink: 0; padding: 6px 12px; background: var(--c1); color: var(--c2); border: 2px solid var(--c1); border-radius: 4px; font-size: 0.95rem; cursor: pointer; }
+
         /* 正誤のポップアップ */
         .flash-popup { position: fixed; inset: 0; display: flex; justify-content: center; align-items: center; z-index: 1000; pointer-events: none; }
         .flash-popup-text { font-size: 2.1rem; padding: 18px 36px; border: 4px solid var(--c2); border-radius: 6px; box-shadow: 6px 6px 0 rgba(41, 15, 14, 0.6); animation: popIn 0.2s ease-out; text-align: center; white-space: pre-wrap; }
@@ -248,7 +253,7 @@
         <h2 class="band">メニュー</h2>
         <div class="panel-body">
             <button class="btn btn-sub" style="margin-top: 0;" onclick="switchModal('menuModal', 'rulesModal')">ルール</button>
-            <button class="btn btn-sub" onclick="if (confirm('退室しますか？')) location.href='favorite_guessr.html'">退室する</button>
+            <button class="btn btn-sub" onclick="leaveRoom()">退室する</button>
             <button class="btn" onclick="closeModal('menuModal')">閉じる</button>
         </div>
     </div>
@@ -271,6 +276,23 @@
     </div>
 </div>
 
+<!-- 通信の知らせ（自分の通信が切れた・相手の接続が切れた） -->
+<div id="notice" class="notice" style="display: none;">
+    <p id="notice-text"></p>
+    <button id="notice-btn" style="display: none;" onclick="quitMatch()">対戦をやめる</button>
+</div>
+
+<!-- 相手が対戦中に退室したとき -->
+<div id="leftModal" class="overlay" style="display: none;">
+    <div class="panel">
+        <h2 class="band">対戦終了</h2>
+        <div class="panel-body">
+            <p id="left-text" style="margin: 0;"></p>
+            <button class="btn" onclick="location.href='home.html'">ロビーへ戻る</button>
+        </div>
+    </div>
+</div>
+
 <div id="flash-popup" class="flash-popup" style="display: none;">
     <div id="flash-popup-text" class="flash-popup-text"></div>
 </div>
@@ -285,6 +307,8 @@
 
     let currentRules = { genre: "食べ物", likesCount: 5, safesCount: 0, dislikesCount: 3, lives: 2 };
     let amILobbyReady = false, amIInputReady = false, amIMaster = false;
+    let matchOver = false;      // 対戦が終わった（終局・相手の退室・満員）あとは、通信の知らせを出さない
+    let oppDisconnected = false;
 
     window.addEventListener('DOMContentLoaded', () => {
         if (paramName) {
@@ -295,6 +319,7 @@
     });
 
     socket.on('connect', () => {
+        if (!matchOver) updateNotice();
         socket.emit('join room', { roomId: roomId, clientId: clientId });
         // 入室と同時に名前も送る（送らないと、入力欄を触るか準備OKを押すまで相手に「ゲスト」と表示される）
         // ルールは送らない（再接続のときに部屋のルールを入力欄の初期値で上書きしないように）
@@ -337,8 +362,60 @@
         document.getElementById('lives-count').value = rules.lives;
     }
 
+    // 自分の通信が切れたとき（socket.io が自動でつなぎ直す）
+    socket.on('disconnect', () => {
+        if (!matchOver) updateNotice();
+    });
+
+    // 画面の下の帯：自分の通信 → 相手の接続、の順に確かめて出す
+    function updateNotice() {
+        const box = document.getElementById('notice');
+        const text = document.getElementById('notice-text');
+        const btn = document.getElementById('notice-btn');
+        if (matchOver) { box.style.display = 'none'; return; }
+        if (!socket.connected) {
+            text.innerText = "通信が切れました。つなぎ直しています...";
+            btn.style.display = 'none';
+            box.style.display = 'flex';
+        } else if (oppDisconnected) {
+            text.innerText = "相手の接続が切れました。戻ってくるのを待っています。";
+            btn.style.display = 'block';
+            box.style.display = 'flex';
+        } else {
+            box.style.display = 'none';
+        }
+    }
+
+    // 対戦中に自分から抜ける：サーバーに伝えてから移動する（伝わらなくても1秒で移動）
+    function leaveTo(url) {
+        matchOver = true;
+        let moved = false;
+        const go = () => { if (!moved) { moved = true; location.href = url; } };
+        socket.emit('leave room', go);
+        setTimeout(go, 1000);
+    }
+    function leaveRoom() {
+        if (!confirm('退室しますか？')) return;
+        leaveTo('favorite_guessr.html');
+    }
+    function quitMatch() {
+        if (!confirm('対戦をやめてロビーへ戻りますか？')) return;
+        leaveTo('home.html');
+    }
+
+    // 相手が対戦中に退室したとき
+    socket.on('opponent left', (data) => {
+        matchOver = true;
+        updateNotice();
+        closeModal('menuModal'); closeModal('rulesModal');
+        const name = (data && data.name) || "相手";
+        document.getElementById('left-text').innerText = `${name}が退室したので、この対戦は終わりです。`;
+        openModal('leftModal');
+    });
+
     // 部屋が満員（2人）で入れなかったとき
     socket.on('room full', () => {
+        matchOver = true;
         document.getElementById('lobby-status').innerText = "この部屋はすでに2人が入っています。別のルーム番号で入り直してください。";
         document.querySelectorAll('#lobby-screen input, #lobby-screen select, #lobby-screen button').forEach(el => el.disabled = true);
         socket.disconnect();
@@ -351,6 +428,10 @@
         amIMaster = (info.master === socket.id);
         // 新しくマスターになったとき（譲渡・再読み込み）は、今のルールを入力欄に写してから操作できるようにする
         if (amIMaster && !wasMaster && info.status === 'lobby') showRulesInFields(info.rules);
+
+        // 入力中・ゲーム中に相手の接続が切れていれば、画面の下に知らせる
+        oppDisconnected = !!(oppInfo && oppInfo.disconnected && (info.status === 'inputting' || info.status === 'playing'));
+        updateNotice();
 
         if (info.status === 'lobby') {
             const badge = document.getElementById('master-badge');
@@ -615,6 +696,8 @@
         }
 
         if (data.isGameOver) {
+            matchOver = true;
+            updateNotice();
             const display = document.getElementById('turn-display');
             display.innerText = "ゲーム終了";
             display.className = "turn is-over";
