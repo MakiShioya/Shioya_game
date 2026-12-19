@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content, viewport-fit=cover">
     <title>好物当て - 対局室</title>
 
-    <link rel="preload" href="font/setofont.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="preload" href="font/shioya-hand.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="icon" href="image/komiya_icon.png">
 
     <style>
@@ -17,7 +17,7 @@
             --c13: #B4A380; --c14: #84795A; --c15: #655534; --c16: #202020;
             --c17: #BD8311; --c18: #96430F; --c19: #CA2524;
         }
-        @font-face { font-family: 'SetoFont'; src: url('font/setofont.ttf') format('truetype'); font-display: block; }
+        @font-face { font-family: 'SetoFont'; src: url('font/shioya-hand.woff2') format('woff2'); font-display: block; }
         * { font-family: 'SetoFont', "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif; box-sizing: border-box; }
         html { background-color: var(--c2); }
         body, html { margin: 0; padding: 0; width: 100%; height: 100%; -webkit-user-select: none; user-select: none; color: var(--c2); }
@@ -301,9 +301,18 @@
 <script>
     const socket = io("https://shogi.shioya-soft.com/match-game", { transports: ['websocket'] });
     const urlParams = new URLSearchParams(window.location.search);
-    const roomId = urlParams.get('room') || 'default-room';
+    const roomId = urlParams.get('room');
     const paramName = urlParams.get('name');
-    const clientId = urlParams.get('clientId');
+    // ルーム番号なしで開かれたら入口へ（以前は全員が同じ 'default-room' に入っていた）
+    if (!roomId) location.replace('favorite_guessr.html');
+    // 席の番号（clientId）は部屋ごとに端末に覚えておく。タブを閉じて入り直しても同じ席に戻れる
+    const clientKey = `kobutsu_client_${roomId}`;
+    let storedClientId = null;
+    try { storedClientId = localStorage.getItem(clientKey); } catch (e) {}
+    const clientId = urlParams.get('clientId') || storedClientId || ('client_' + Math.random().toString(36).slice(2, 11));
+    try { localStorage.setItem(clientKey, clientId); } catch (e) {}
+    // 入力途中のリスト（再読み込みしても消えないように）
+    const draftKey = `kobutsu_draft_${roomId}_${clientId}`;
 
     let currentRules = { genre: "食べ物", likesCount: 5, safesCount: 0, dislikesCount: 3, lives: 2 };
     let amILobbyReady = false, amIInputReady = false, amIMaster = false;
@@ -495,6 +504,7 @@
         }
 
         createInputs('dislikes-container', 'dislike', currentRules.genre, currentRules.dislikesCount, false, 0);
+        restoreDraft();
     });
 
     function createInputs(containerId, className, placeholder, count, isRanked, startRank) {
@@ -508,11 +518,26 @@
             const input = document.createElement('input');
             input.type = 'text'; input.maxLength = 10; input.className = className;
             input.placeholder = placeholder;
-            input.addEventListener('input', checkInputValidity);
+            input.addEventListener('input', () => { checkInputValidity(); saveDraft(); });
             div.appendChild(span); div.appendChild(input);
             container.appendChild(div);
         }
     }
+
+    function saveDraft() {
+        const get = (cls) => Array.from(document.querySelectorAll('.' + cls)).map(i => i.value);
+        try { localStorage.setItem(draftKey, JSON.stringify({ likes: get('like'), safes: get('safe'), dislikes: get('dislike') })); } catch (e) {}
+    }
+    // 下書きがあれば戻す（個数が変わった欄は、入る分だけ）
+    function restoreDraft() {
+        let d = null;
+        try { d = JSON.parse(localStorage.getItem(draftKey) || 'null'); } catch (e) {}
+        if (!d) return;
+        const put = (cls, arr) => Array.from(document.querySelectorAll('.' + cls)).forEach((el, i) => { if (arr && arr[i]) el.value = arr[i]; });
+        put('like', d.likes); put('safe', d.safes); put('dislike', d.dislikes);
+        checkInputValidity();
+    }
+    function clearDraft() { try { localStorage.removeItem(draftKey); } catch (e) {} }
 
     function checkInputValidity() {
         const likes = Array.from(document.querySelectorAll('.like')).filter(i => i.value.trim() !== "");
@@ -561,19 +586,27 @@
     socket.on('restore playing', (data) => {
         amILobbyReady = true;
         amIInputReady = true;
+        clearDraft();
+        if (data.rules) {
+            currentRules = data.rules;
+            document.querySelectorAll('.genre-display-text').forEach(el => el.innerText = currentRules.genre);
+        }
         renderGameScreen(data.quizList, data.opponentName);
 
-        // 再接続のときは結果の種類が分からないので、選んだ印だけ付ける
-        data.answeredIndexes.forEach(index => {
-            const btn = document.getElementById(`btn-${index}`);
+        // 選んだボタンに結果の色を付け直す（古いサーバーで結果が来ないときは選んだ印だけ）
+        const typeClass = { correct: 'is-correct', safe: 'is-safe', dobon: 'is-dobon' };
+        const results = data.answeredResults || data.answeredIndexes.map(index => ({ index: index, type: null }));
+        results.forEach(r => {
+            const btn = document.getElementById(`btn-${r.index}`);
             if (btn) {
                 btn.disabled = true;
-                btn.classList.add('answered', 'is-unknown');
+                btn.classList.add('answered', typeClass[r.type] || 'is-unknown');
             }
         });
     });
 
     socket.on('game start', (data) => {
+        clearDraft();
         renderGameScreen(data.quizList, data.opponentName);
     });
 
@@ -669,23 +702,26 @@
         const popupText = document.getElementById('flash-popup-text');
         const isMe = data.guesserId === socket.id;
 
+        // 選んだ言葉も出す（相手の番なら「相手が「〇〇」」）
+        const who = data.word ? (isMe ? `「${data.word}」\n` : `相手が「${data.word}」\n`) : (isMe ? "" : "相手が");
         let text = "";
         let className = "";
         if (data.isCorrect) {
-            text = isMe ? `正解！ 第${data.rank}位` : `相手が正解\n第${data.rank}位`;
+            text = `${who}正解！ 第${data.rank}位`;
             className = 'flash-popup-text flash-correct';
         } else if (data.isSafe) {
-            text = isMe ? `セーフ 第${data.rank}位` : `相手がセーフ\n第${data.rank}位`;
+            text = `${who}セーフ 第${data.rank}位`;
             className = 'flash-popup-text flash-safe';
         } else {
-            text = isMe ? `ドボン` : `相手がドボン`;
+            text = `${who}ドボン`;
             className = 'flash-popup-text flash-wrong';
         }
 
         popupText.className = className;
         popupText.innerText = text;
         popup.style.display = 'flex';
-        setTimeout(() => { popup.style.display = 'none'; }, 1200);
+        clearTimeout(window.flashTimer);
+        window.flashTimer = setTimeout(() => { popup.style.display = 'none'; }, isMe ? 1300 : 1800);
 
         if (isMe) {
             const btn = document.getElementById(`btn-${data.btnIndex}`);

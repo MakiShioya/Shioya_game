@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content, viewport-fit=cover">
     <title>好物当て - エントランス</title>
     
-    <link rel="preload" href="font/setofont.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="preload" href="font/shioya-hand.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="icon" href="image/komiya_icon.png"> 
     
     <style>
@@ -17,7 +17,7 @@
             --c13: #B4A380; --c14: #84795A; --c15: #655534; --c16: #202020;
             --c17: #BD8311; --c18: #96430F; --c19: #CA2524;
         }
-        @font-face { font-family: 'SetoFont'; src: url('font/setofont.ttf') format('truetype'); font-display: block; }
+        @font-face { font-family: 'SetoFont'; src: url('font/shioya-hand.woff2') format('woff2'); font-display: block; }
         * { font-family: 'SetoFont', "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif; box-sizing: border-box; }
         html { background-color: var(--c2); }
         body, html { margin: 0; padding: 0; width: 100%; height: 100%; -webkit-user-select: none; user-select: none; color: var(--c2); }
@@ -122,7 +122,12 @@
     document.getElementById('enter-btn').addEventListener('click', () => {
         const name = document.getElementById('entry-name').value.trim();
         if (name && currentRoomId.length === 4) {
-            const clientId = 'client_' + Math.random().toString(36).substr(2, 9);
+            // 同じ部屋に入り直すときは前の席の番号を使う（タブを閉じても同じ席に戻れる）
+            const clientKey = `kobutsu_client_${currentRoomId}`;
+            let clientId = null;
+            try { clientId = localStorage.getItem(clientKey); } catch (e) {}
+            if (!clientId) clientId = 'client_' + Math.random().toString(36).slice(2, 11);
+            try { localStorage.setItem(clientKey, clientId); } catch (e) {}
             window.location.href = `game.html?room=${currentRoomId}&name=${encodeURIComponent(name)}&clientId=${clientId}`;
         }
     });
