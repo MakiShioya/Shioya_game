@@ -200,8 +200,8 @@
     <div class="container" style="max-width: 320px; padding: 20px;">
         <h2>メニュー</h2>
         <div class="modal-grid">
-            <button class="sub-btn" style="background: #28a745;" onclick="switchModal('menuModal', 'rulesFavoriteGuessrModal')">📖 好物当てルール</button>
-            <button class="sub-btn" style="background: #e67e22;" onclick="switchModal('menuModal', 'rulesCurryModal')">🍛 カレーづくりルール</button>
+            <button class="sub-btn" style="background: #28a745;" onclick="switchModal('menuModal', 'rulesFavoriteGuessrModal')">好物当てルール</button>
+            <button class="sub-btn" style="background: #e67e22;" onclick="switchModal('menuModal', 'rulesCurryModal')">カレーづくりルール</button>
         </div>
         <button class="sub-btn" style="background: #666;" onclick="closeModal('menuModal')">閉じる</button>
     </div>
@@ -212,11 +212,11 @@
     <div class="container" style="max-width: 400px; padding: 20px;">
         <h2>好物当てルール</h2>
         <div style="text-align: left; font-size: 0.95rem; line-height: 1.6; color: #333; font-weight: bold; background: rgba(255,255,255,0.7); padding: 10px; border-radius: 8px; border: 2px dashed #8b4513; margin-bottom: 15px;">
-            <p>1. お互いに「好きなもの」と「そうでもないもの」をリストに入力します。</p>
-            <p>2. 相手が入力したものがシャッフルされて画面に並びます。</p>
-            <p>3. 交互にパネルを選び、相手の「好きなもの」を当ててポイントを稼ぎます（上位ほど高得点）。</p>
-            <p>4. 「そうでもないもの」を選ぶとライフが減り、0になると敗北です。</p>
-            <p style="color: #d32f2f;">※ 先手が有利/不利にならないよう、後手には「チャンス/ラストチャンス」が与えられます！</p>
+            <p>1. お互いに、お題の「好きなもの」（順位つき）と「そうでもないもの」を書きます。</p>
+            <p>2. 相手の書いたものが混ざって並びます。交互に1つずつ選びます。</p>
+            <p>3. 相手の好きなものを全部当てたら勝ちです。</p>
+            <p>4. そうでもないものを選ぶとライフが1つ減り、0で負けです。セーフは選んでも減りません。</p>
+            <p>5. 先手が有利にならないよう、後手には最後に1回のチャンスがあります。</p>
         </div>
         <button class="sub-btn" style="background: #666;" onclick="switchModal('rulesFavoriteGuessrModal', 'menuModal')">戻る</button>
     </div>
