@@ -4,240 +4,150 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content, viewport-fit=cover">
     <title>しおやミニゲーム - 総合ロビー</title>
-    
-    <!-- フォントとアイコンの読み込み -->
+
     <link rel="preload" href="font/setofont.ttf" as="font" type="font/ttf" crossorigin>
-    <link rel="icon" href="image/komiya_icon.png"> 
-    
+    <link rel="icon" href="image/komiya_icon.png">
+
     <style>
-        @font-face {
-            font-family: 'SetoFont';
-            src: url('font/setofont.ttf') format('truetype');
-            font-display: block;
+        /* 色はしおやソフトの19色だけ（companion/reference/design-palette.md）。2026-12-19 UI 改修（好物当てと同じ作り） */
+        :root {
+            --c1:  #D5CBB7; --c2:  #290F0E;
+            --c3:  #7E9963; --c4:  #BFA75F; --c5:  #876399; --c6:  #639995; --c7:  #994C4C;
+            --c8:  #576637; --c9:  #9B8030; --c10: #573866; --c11: #336662; --c12: #812727;
+            --c13: #B4A380; --c14: #84795A; --c15: #655534; --c16: #202020;
+            --c17: #BD8311; --c18: #96430F; --c19: #CA2524;
         }
-
-        * {
-            font-family: 'SetoFont', "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
-            box-sizing: border-box;
-        }
-
-        body, html {
-            margin: 0; padding: 0; width: 100%; height: 100%;
-            background-color: #2c3e50;
-            -webkit-user-select: none; user-select: none;
-        }
-
-        /* 背景画像の設定 */
-        #bg-image {
-            position: fixed; top: 0; left: 0; width: 100vw; height: 100%; z-index: -1;
-            background-image: url('image/mujin_haikei.PNG');
-            background-size: cover; background-position: center; background-repeat: no-repeat;
-        }
-
-        /* 画面中央に配置するためのラッパー */
-        .screen-wrapper {
-            display: flex; justify-content: center; align-items: center;
-            min-height: 100%; padding: 15px; overscroll-behavior: none; position: relative;
-        }
-
-        /* 右上のメニューボタン */
-        .top-menu-btn {
-            position: absolute; top: 15px; right: 15px;
-            background: linear-gradient(to bottom, #8b4513, #5e3522);
-            color: #ECDBBF; border: 2px solid #ECDBBF; border-radius: 8px;
-            padding: 8px 12px; font-weight: bold; cursor: pointer;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.3); z-index: 10;
-            font-size: 1rem;
-        }
-        .top-menu-btn:active { transform: scale(0.95); }
-
-        /* モーダル風のメインコンテナ */
-        .container {
-            background: #fff8dc; padding: 25px; border-radius: 10px;
-            border: 4px solid #8b4513; box-shadow: 0 10px 25px rgba(0,0,0,0.5);
-            width: 100%; max-width: 600px; max-height: 95vh;
-            display: flex; flex-direction: column; overflow-y: auto;
-        }
-
-        h1, h2 {
-            color: #8b4513; margin-top: 0; text-shadow: 1px 1px 0px #fff;
-            text-align: center;
-        }
-        h1 { font-size: 2rem; margin-bottom: 5px; }
-
-        .subtitle {
-            text-align: center; color: #5e3522; font-weight: bold;
-            font-size: 1.1rem; margin-bottom: 5px;
-        }
-
-        .guide-text {
-            font-size: 0.85rem; color: #666; text-align: center; font-weight: bold;
-            margin-bottom: 25px; line-height: 1.4;
-        }
-
-        /* ゲームリストのコンテナ */
-        .game-list {
-            display: flex; flex-direction: column; gap: 15px;
-            margin-bottom: 20px;
-        }
-
-        /* 個別のゲームカード（ボタン） */
-        .game-card {
-            background: linear-gradient(to right, #ECDBBF, #fff);
-            border: 3px solid #8b4513; border-radius: 12px;
-            padding: 15px; display: flex; align-items: center; gap: 15px;
-            cursor: pointer; transition: all 0.2s ease;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
-            text-align: left;
-        }
-        .game-card:active {
-            transform: scale(0.97); box-shadow: 0 2px 3px rgba(0,0,0,0.2);
-        }
-        .game-card:hover {
-            border-color: #d35400; background: linear-gradient(to right, #ffe8c2, #fff);
-        }
-
-        /* 準備中のカードスタイル */
-        .game-card.disabled {
-            background: #e0e0e0; border-color: #999; cursor: not-allowed;
-            filter: grayscale(100%); opacity: 0.8;
-        }
-        .game-card.disabled:active { transform: none; box-shadow: 0 4px 6px rgba(0,0,0,0.2); }
-        .game-card.disabled:hover { border-color: #999; }
-
-        /* カード内のアイコン */
-        .game-icon {
-            font-size: 3rem; min-width: 60px; text-align: center;
-            filter: drop-shadow(2px 2px 2px rgba(0,0,0,0.2));
-        }
-
-        /* カード内のテキストエリア */
-        .game-info { flex: 1; }
-        .game-title {
-            font-size: 1.4rem; font-weight: bold; color: #8b4513;
-            margin-bottom: 5px; border-bottom: 2px dashed #d2b48c; padding-bottom: 5px;
-        }
-        .game-desc {
-            font-size: 0.95rem; color: #555; line-height: 1.4; font-weight: bold;
-        }
-
-        /* 戻るボタン */
-        .btn-back {
-            padding: 15px; background: linear-gradient(to bottom, #6c757d, #495057);
-            color: #fff; border: 3px solid #ECDBBF; border-radius: 10px;
-            width: 100%; font-size: 1.2rem; font-weight: bold; cursor: pointer;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.3); text-shadow: 1px 1px 2px #333;
-        }
-        .btn-back:active { transform: scale(0.95); }
-
-        /* オーバーレイとモーダル（メニュー用） */
-        .overlay {
-            display: flex; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.6); z-index: 100;
-            justify-content: center; align-items: center; overscroll-behavior: none;
-        }
-        .modal-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 15px 0; }
-        .sub-btn {
-            width: 100%; padding: 12px; font-size: 1.1rem; background: #432517;
-            color: #ECDBBF; border: 2px solid #ECDBBF; border-radius: 8px;
-            cursor: pointer; font-weight: bold; box-shadow: 0 4px 6px rgba(0,0,0,0.3);
-        }
-        .sub-btn:active { transform: scale(0.95); }
-        /* 背景画像(#bg-image, z-index:-1)が body の背景色に隠れないよう body は透明にする（紺色は html 側に残る） */
+        @font-face { font-family: 'SetoFont'; src: url('font/setofont.ttf') format('truetype'); font-display: block; }
+        * { font-family: 'SetoFont', "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif; box-sizing: border-box; }
+        html { background-color: var(--c2); }
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; -webkit-user-select: none; user-select: none; color: var(--c2); }
+        /* 背景画像(#bg-image, z-index:-1)が body の背景色に隠れないよう body は透明にする */
         body { background-color: transparent; }
+        #bg-image { position: fixed; top: 0; left: 0; width: 100vw; height: 100%; z-index: -1; background-image: url('image/mujin_haikei.PNG'); background-size: cover; background-position: center; background-repeat: no-repeat; }
+
+        .screen-wrapper { display: flex; justify-content: center; align-items: center; min-height: 100%; padding: 60px 12px 16px; overscroll-behavior: none; }
+
+        .panel { background: var(--c1); border: 4px solid var(--c2); border-radius: 6px; box-shadow: 6px 6px 0 rgba(41, 15, 14, 0.6); width: 100%; max-width: 560px; max-height: calc(100vh - 80px); display: flex; flex-direction: column; overflow: hidden; }
+        .band { background: var(--c6); color: var(--c2); border-bottom: 4px solid var(--c2); padding: 10px 16px; margin: 0; font-size: 1.6rem; text-align: center; flex-shrink: 0; }
+        .panel-body { padding: 16px; overflow-y: auto; }
+
+        .top-menu-btn { position: fixed; top: 12px; right: 12px; z-index: 10; background: var(--c2); color: var(--c1); border: 3px solid var(--c1); border-radius: 6px; padding: 8px 14px; font-size: 1rem; cursor: pointer; }
+        .top-menu-btn:active { transform: translate(1px, 1px); }
+
+        /* ゲームの一覧：1つのゲームが1つの押せる行 */
+        .game-list { display: flex; flex-direction: column; gap: 12px; }
+        .game-row { display: flex; align-items: center; gap: 14px; padding: 12px 14px; background: var(--c1); color: var(--c2); border: 3px solid var(--c2); border-radius: 6px; box-shadow: 4px 4px 0 var(--c15); text-decoration: none; cursor: pointer; }
+        .game-row:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--c15); }
+        @media (hover: hover) { .game-row:hover { background: var(--c13); } }
+        .game-no { flex-shrink: 0; width: 2.2em; height: 2.2em; display: flex; align-items: center; justify-content: center; background: var(--c2); color: var(--c1); border-radius: 4px; font-size: 1.3rem; }
+        .game-info { flex: 1; min-width: 0; }
+        .game-title { font-size: 1.35rem; margin-bottom: 2px; }
+        .game-desc { font-size: 0.95rem; color: var(--c15); line-height: 1.4; }
+        .game-row.disabled { background: var(--c13); border-color: var(--c14); box-shadow: none; cursor: default; }
+        .game-row.disabled .game-no { background: var(--c14); }
+        .game-row.disabled:active { transform: none; }
+        @media (hover: hover) { .game-row.disabled:hover { background: var(--c13); } }
+
+        .btn { display: block; width: 100%; padding: 12px; margin-top: 16px; background: var(--c2); color: var(--c1); border: 3px solid var(--c2); border-radius: 6px; font-size: 1.15rem; cursor: pointer; box-shadow: 4px 4px 0 var(--c15); }
+        .btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--c15); }
+        .btn-sub { background: var(--c1); color: var(--c2); }
+        .btn-back { display: block; width: 100%; margin-top: 14px; padding: 6px; background: none; border: none; color: var(--c15); font-size: 0.95rem; cursor: pointer; text-decoration: underline; }
+
+        /* 窓（メニュー・ルール） */
+        .overlay { display: flex; position: fixed; inset: 0; background: rgba(41, 15, 14, 0.7); z-index: 100; justify-content: center; align-items: center; padding: 16px; overscroll-behavior: none; }
+        .overlay .panel { max-width: 380px; }
+        .rules { margin: 0; padding-left: 1.3em; line-height: 1.6; }
+        .rules li { margin-bottom: 6px; }
     </style>
 </head>
 <body>
 
 <div id="bg-image"></div>
 
-<!-- 右上のメニューボタン -->
 <button class="top-menu-btn" onclick="openModal('menuModal')">≡ メニュー</button>
 
 <div class="screen-wrapper">
-    <div class="container">
-        <h1>しおやミニゲーム<br><span style="font-size: 0.6em;">総合ロビー</span></h1>
-        <div class="subtitle">遊ぶゲームを選んでください！</div>
-        <div class="guide-text">各ゲームのルールはメニューからご確認ください。<br>（ゲーム開始後も確認できます。）</div>
-        
-        <div class="game-list">
-            
-            <!-- ① 好物当てゲーム -->
-            <div class="game-card" onclick="location.href='favorite_guessr.html'">
-                <div class="game-icon">❶</div>
-                <div class="game-info">
-                    <div class="game-title">好物当てゲーム</div>
-                    <div class="game-desc">お互いの「好きなもの」を予想して当て合う、親睦を深める心理戦ゲーム！</div>
+    <div class="panel">
+        <h1 class="band">しおやミニゲーム</h1>
+        <div class="panel-body">
+            <div class="game-list">
+                <a class="game-row" href="favorite_guessr.html">
+                    <div class="game-no">1</div>
+                    <div class="game-info">
+                        <div class="game-title">好物当て</div>
+                        <div class="game-desc">お互いの「好きなもの」を予想して当て合う、2人で遊ぶ対戦ゲーム</div>
+                    </div>
+                </a>
+
+                <a class="game-row" href="curry/">
+                    <div class="game-no">2</div>
+                    <div class="game-info">
+                        <div class="game-title">ぐらぐらカレーづくり</div>
+                        <div class="game-desc">シーソーを傾けて鍋を動かし、具材を集めてカレーを作る</div>
+                    </div>
+                </a>
+
+                <!-- ③ 準備中（新しいゲームを足すときはここを差し替える） -->
+                <div class="game-row disabled" aria-disabled="true">
+                    <div class="game-no">3</div>
+                    <div class="game-info">
+                        <div class="game-title">準備中</div>
+                        <div class="game-desc">新しいゲームを準備しています</div>
+                    </div>
                 </div>
             </div>
 
-            <!-- ② ぐらぐらカレーづくり -->
-            <div class="game-card" onclick="location.href='curry/'">
-                <div class="game-icon">❷</div>
-                <div class="game-info">
-                    <div class="game-title">ぐらぐらカレーづくり</div>
-                    <div class="game-desc">シーソーを傾けて鍋をコントロール！具材を集めて美味しいカレーを作ろう！</div>
-                </div>
-            </div>
-
-            <!-- ③ 準備中（テンプレート用） -->
-            <div class="game-card disabled">
-                <div class="game-icon">❸</div>
-                <div class="game-info">
-                    <div class="game-title">？？？</div>
-                    <div class="game-desc">新しいゲームを準備中です。追加をお待ちください！</div>
-                </div>
-            </div>
-            
+            <button class="btn-back" onclick="location.href='index.html'">タイトル画面へ戻る</button>
         </div>
-
-        <button class="btn-back" onclick="location.href='index.html'">タイトル画面へ戻る</button>
     </div>
 </div>
 
-<!-- ▼ メニューポップアップ -->
+<!-- メニュー -->
 <div id="menuModal" class="overlay" style="display: none;">
-    <div class="container" style="max-width: 320px; padding: 20px;">
-        <h2>メニュー</h2>
-        <div class="modal-grid">
-            <button class="sub-btn" style="background: #28a745;" onclick="switchModal('menuModal', 'rulesFavoriteGuessrModal')">好物当てルール</button>
-            <button class="sub-btn" style="background: #e67e22;" onclick="switchModal('menuModal', 'rulesCurryModal')">カレーづくりルール</button>
+    <div class="panel">
+        <h2 class="band">メニュー</h2>
+        <div class="panel-body">
+            <button class="btn btn-sub" style="margin-top: 0;" onclick="switchModal('menuModal', 'rulesFavoriteGuessrModal')">好物当てのルール</button>
+            <button class="btn btn-sub" onclick="switchModal('menuModal', 'rulesCurryModal')">カレーづくりのルール</button>
+            <button class="btn" onclick="closeModal('menuModal')">閉じる</button>
         </div>
-        <button class="sub-btn" style="background: #666;" onclick="closeModal('menuModal')">閉じる</button>
     </div>
 </div>
 
-<!-- ▼ 好物当てルール確認ポップアップ -->
+<!-- 好物当てのルール（game.html にも同じ文がある。直すときは両方） -->
 <div id="rulesFavoriteGuessrModal" class="overlay" style="display: none;">
-    <div class="container" style="max-width: 400px; padding: 20px;">
-        <h2>好物当てルール</h2>
-        <div style="text-align: left; font-size: 0.95rem; line-height: 1.6; color: #333; font-weight: bold; background: rgba(255,255,255,0.7); padding: 10px; border-radius: 8px; border: 2px dashed #8b4513; margin-bottom: 15px;">
-            <p>1. お互いに、お題の「好きなもの」（順位つき）と「そうでもないもの」を書きます。</p>
-            <p>2. 相手の書いたものが混ざって並びます。交互に1つずつ選びます。</p>
-            <p>3. 相手の好きなものを全部当てたら勝ちです。</p>
-            <p>4. そうでもないものを選ぶとライフが1つ減り、0で負けです。セーフは選んでも減りません。</p>
-            <p>5. 先手が有利にならないよう、後手には最後に1回のチャンスがあります。</p>
+    <div class="panel">
+        <h2 class="band">好物当てのルール</h2>
+        <div class="panel-body">
+            <ol class="rules">
+                <li>お互いに、お題の「好きなもの」（順位つき）と「そうでもないもの」を書きます。</li>
+                <li>相手の書いたものが混ざって並びます。交互に1つずつ選びます。</li>
+                <li>相手の好きなものを全部当てたら勝ちです。</li>
+                <li>そうでもないものを選ぶとライフが1つ減り、0で負けです。セーフは選んでも減りません。</li>
+                <li>先手が有利にならないよう、後手には最後に1回のチャンスがあります。</li>
+            </ol>
+            <button class="btn" onclick="switchModal('rulesFavoriteGuessrModal', 'menuModal')">戻る</button>
         </div>
-        <button class="sub-btn" style="background: #666;" onclick="switchModal('rulesFavoriteGuessrModal', 'menuModal')">戻る</button>
     </div>
 </div>
 
-<!-- ▼ ぐらぐらカレーづくりルール確認ポップアップ -->
+<!-- カレーづくりのルール -->
 <div id="rulesCurryModal" class="overlay" style="display: none;">
-    <div class="container" style="max-width: 400px; padding: 20px;">
-        <h2>カレーづくりルール</h2>
-        <div style="text-align: left; font-size: 0.95rem; line-height: 1.6; color: #333; font-weight: bold; background: rgba(255,255,255,0.7); padding: 10px; border-radius: 8px; border: 2px dashed #8b4513; margin-bottom: 15px;">
-            <p>1. マウスを左右に動かしてシーソーを傾け、鍋を滑らせて動かします。</p>
-            <p>2. 落ちてくる具材を鍋でキャッチし、合計5つ集めるとカレーが完成します。</p>
-            <p>3. おじゃまアイテムに触れるか、板の端から鍋が落ちるとライフが減ります。</p>
-            <p>4. 集めた具材の組み合わせ（レシピ役）によって高得点ボーナスを獲得できます。</p>
+    <div class="panel">
+        <h2 class="band">カレーづくりのルール</h2>
+        <div class="panel-body">
+            <ol class="rules">
+                <li>マウスを左右に動かしてシーソーを傾け、鍋を滑らせて動かします。</li>
+                <li>落ちてくる具材を鍋でキャッチし、合計5つ集めるとカレーが完成します。</li>
+                <li>おじゃまアイテムに触れるか、板の端から鍋が落ちるとライフが減ります。</li>
+                <li>集めた具材の組み合わせ（レシピ役）によって高得点ボーナスを獲得できます。</li>
+            </ol>
+            <button class="btn" onclick="switchModal('rulesCurryModal', 'menuModal')">戻る</button>
         </div>
-        <button class="sub-btn" style="background: #666;" onclick="switchModal('rulesCurryModal', 'menuModal')">戻る</button>
     </div>
 </div>
 
 <script>
-    // モーダル操作関数
     function openModal(id) { document.getElementById(id).style.display = 'flex'; }
     function closeModal(id) { document.getElementById(id).style.display = 'none'; }
     function switchModal(closeId, openId) { closeModal(closeId); openModal(openId); }
