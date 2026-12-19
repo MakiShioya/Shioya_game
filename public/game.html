@@ -4,78 +4,127 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content, viewport-fit=cover">
     <title>好物当て - 対局室</title>
-    
+
     <link rel="preload" href="font/setofont.ttf" as="font" type="font/ttf" crossorigin>
-    <link rel="icon" href="image/komiya_icon.png"> 
-    
+    <link rel="icon" href="image/komiya_icon.png">
+
     <style>
+        /* 色はしおやソフトの19色だけ（companion/reference/design-palette.md）。2026-12-19 UI 改修 */
+        :root {
+            --c1:  #D5CBB7; --c2:  #290F0E;
+            --c3:  #7E9963; --c4:  #BFA75F; --c5:  #876399; --c6:  #639995; --c7:  #994C4C;
+            --c8:  #576637; --c9:  #9B8030; --c10: #573866; --c11: #336662; --c12: #812727;
+            --c13: #B4A380; --c14: #84795A; --c15: #655534; --c16: #202020;
+            --c17: #BD8311; --c18: #96430F; --c19: #CA2524;
+        }
         @font-face { font-family: 'SetoFont'; src: url('font/setofont.ttf') format('truetype'); font-display: block; }
         * { font-family: 'SetoFont', "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif; box-sizing: border-box; }
-        body, html { margin: 0; padding: 0; width: 100%; height: 100%; background-color: #2c3e50; -webkit-user-select: none; user-select: none; }
-        #bg-image { position: fixed; top: 0; left: 0; width: 100vw; height: 100%; z-index: -1; background-image: url('image/mujin_haikei.PNG'); background-size: cover; background-position: center; background-repeat: no-repeat; }
-        
-        .screen-wrapper { display: flex; justify-content: center; align-items: center; min-height: 100%; padding: 15px; overscroll-behavior: none; position: relative; }
-        .top-menu-btn { position: absolute; top: 15px; right: 15px; background: linear-gradient(to bottom, #8b4513, #5e3522); color: #ECDBBF; border: 2px solid #ECDBBF; border-radius: 8px; padding: 8px 12px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.3); z-index: 10; font-size: 1rem; }
-        .top-menu-btn:active { transform: scale(0.95); }
-        .container { background: #fff8dc; padding: 20px; border-radius: 10px; border: 4px solid #8b4513; box-shadow: 0 10px 25px rgba(0,0,0,0.5); width: 100%; max-width: 550px; max-height: 95vh; display: flex; flex-direction: column; overflow-y: auto; }
-        h1, h2, h3 { color: #8b4513; margin-top: 0; text-shadow: 1px 1px 0px #fff; text-align: center; }
-        
-        .status-box { background: rgba(255, 255, 255, 0.8); color: #333; border: 2px solid #8b4513; border-radius: 8px; padding: 10px; font-weight: bold; margin-bottom: 15px; text-align: center; }
-        .master-badge { background: #fff3b0; border: 2px solid #8b4513; color: #8b4513; border-radius: 8px; padding: 10px; font-weight: bold; margin-bottom: 15px; text-align: center; }
-        .input-group { background: rgba(255,255,255,0.6); border-radius: 8px; padding: 15px; margin-bottom: 15px; border: 2px dashed #d2b48c; }
-        .input-group label { font-weight: bold; color: #8b4513; font-size: 1.1rem; }
-        .flex-input { display: flex; align-items: center; margin-bottom: 8px; gap: 5px; }
-        .flex-input span { font-weight: bold; color: #8b4513; white-space: nowrap; font-size: 1.1rem; width: 45px; text-align: right; }
-        input[type="text"], select { width: 100%; padding: 10px; border: 2px solid #8b4513; border-radius: 6px; font-size: 1.1rem; outline: none; background: #fff; }
-        input[type="text"]:focus { background: #ECDBBF; }
-        select { flex-grow: 1; }
-
-        .btn-primary { padding: 15px; background: linear-gradient(to bottom, #FF9800, #F57C00); color: #fff; border: 3px solid #ECDBBF; border-radius: 10px; width: 100%; font-size: 1.3rem; font-weight: bold; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.3); text-shadow: 1px 1px 2px #432517; transition: 0.2s; }
-        .btn-primary:disabled { background: #ccc; border-color: #999; color: #666; text-shadow: none; cursor: not-allowed; box-shadow: none; }
-        .btn-primary:not(:disabled):active { transform: scale(0.95); }
-        .btn-transfer { background: linear-gradient(to bottom, #4facfe, #00f2fe); color: #432517; text-shadow: 1px 1px 0px #fff; border: 2px solid #ECDBBF; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; width: 100%; margin-bottom: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
-        .btn-transfer:active { transform: scale(0.95); }
-
-        #stats-board { display: flex; gap: 10px; margin-bottom: 15px; }
-        .stat-card { flex: 1; background: rgba(255, 255, 255, 0.9); border: 2px solid #8b4513; border-radius: 8px; padding: 10px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); color: #333; font-weight: bold; }
-        .stat-name { font-size: 0.95rem; color: #8b4513; border-bottom: 1px dashed #d2b48c; margin-bottom: 5px; padding-bottom: 3px; }
-        .stat-values { font-size: 1.3rem; color: #ff4d4d;}
-
-        /*
-        #game-log { height: 120px; overflow-y: auto; background: rgba(255,255,255,0.8); padding: 10px; border: 2px solid #8b4513; border-radius: 8px; margin-bottom: 15px; font-size: 1rem; color: #333; }
-        #game-log p { margin: 5px 0; border-bottom: 1px dashed #d2b48c; padding-bottom: 5px; }
-        */
-        #quiz-board { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 5px; }
-        .quiz-item { background: linear-gradient(to bottom, #8b4513, #5e3522); color: #ECDBBF; border: 3px solid #ECDBBF; border-radius: 10px; padding: 15px 5px; font-size: 1.1rem; font-weight: bold; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.3); text-shadow: 1px 1px 2px #000; }
-        .quiz-item:not([disabled]):active { transform: scale(0.95); }
-        .quiz-item[disabled] { cursor: not-allowed; }
-
-        .overlay { display: flex; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 100; justify-content: center; align-items: center; overscroll-behavior: none; }
-        .modal-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 15px 0; }
-        .sub-btn { width: 100%; padding: 12px; font-size: 1.1rem; background: #432517; color: #ECDBBF; border: 2px solid #ECDBBF; border-radius: 8px; cursor: pointer; font-weight: bold; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
-        .sub-btn:active { transform: scale(0.95); }
-
-        /* ★追加: ランキング表のスタイル */
-        .ranking-board { background: rgba(255, 255, 255, 0.9); border: 2px solid #8b4513; border-radius: 8px; margin-bottom: 15px; }
-        .ranking-board.closed .ranking-content { display: none; }
-        .ranking-header { background: #e6c280; color: #8b4513; padding: 10px; font-weight: bold; text-align: center; cursor: pointer; border-bottom: 2px dashed transparent; }
-        .ranking-board:not(.closed) .ranking-header { border-bottom-color: #8b4513; }
-        .ranking-content { display: flex; padding: 10px; gap: 10px; }
-        .ranking-col { flex: 1; }
-        .ranking-col h4 { margin: 0 0 10px 0; font-size: 0.95rem; text-align: center; color: #432517; border-bottom: 2px solid #d2b48c; padding-bottom: 5px; }
-        .ranking-col ul { list-style: none; padding: 0; margin: 0; }
-        .ranking-col li { padding: 5px; border-bottom: 1px dotted #8b4513; font-size: 0.95rem; color: #333; font-weight: bold; text-align: center; }
-        .ranking-col li.unknown { color: #999; }
-        
-        /* ★追加: 正誤判定ポップアップのスタイル */
-        .flash-popup { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; display: flex; justify-content: center; align-items: center; z-index: 1000; pointer-events: none; }
-        .flash-popup-text { font-size: 2.2rem; font-weight: bold; padding: 20px 40px; border-radius: 15px; text-shadow: 2px 2px 4px rgba(0,0,0,0.5); animation: popIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); text-align: center; white-space: pre-wrap; }
-        .flash-correct { background: rgba(40, 167, 69, 0.95); color: white; border: 5px solid #fff; }
-        .flash-wrong { background: rgba(220, 53, 69, 0.95); color: white; border: 5px solid #fff; }
-        @keyframes popIn { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-        .flash-safe { background: rgba(255, 193, 7, 0.95); color: #333; border: 5px solid #fff; }
-        /* 背景画像(#bg-image, z-index:-1)が body の背景色に隠れないよう body は透明にする（紺色は html 側に残る） */
+        html { background-color: var(--c2); }
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; -webkit-user-select: none; user-select: none; color: var(--c2); }
+        /* 背景画像(#bg-image, z-index:-1)が body の背景色に隠れないよう body は透明にする */
         body { background-color: transparent; }
+        #bg-image { position: fixed; top: 0; left: 0; width: 100vw; height: 100%; z-index: -1; background-image: url('image/mujin_haikei.PNG'); background-size: cover; background-position: center; background-repeat: no-repeat; }
+
+        .screen-wrapper { display: flex; justify-content: center; align-items: center; min-height: 100%; padding: 60px 12px 16px; overscroll-behavior: none; }
+
+        /* 紙の面をこげ茶の太い枠で囲む */
+        .panel { background: var(--c1); border: 4px solid var(--c2); border-radius: 6px; box-shadow: 6px 6px 0 rgba(41, 15, 14, 0.6); width: 100%; max-width: 540px; max-height: calc(100vh - 80px); display: flex; flex-direction: column; overflow: hidden; }
+        .panel-body { padding: 16px; overflow-y: auto; }
+        .band { background: var(--c6); color: var(--c2); border-bottom: 4px solid var(--c2); padding: 10px 16px; margin: 0; font-size: 1.5rem; text-align: center; flex-shrink: 0; }
+
+        .top-menu-btn { position: fixed; top: 12px; right: 12px; z-index: 10; background: var(--c2); color: var(--c1); border: 3px solid var(--c1); border-radius: 6px; padding: 8px 14px; font-size: 1rem; cursor: pointer; }
+        .top-menu-btn:active { transform: translate(1px, 1px); }
+
+        .note { color: var(--c15); font-size: 0.95rem; margin: 0 0 12px; }
+        .status { font-size: 1.05rem; margin: 0 0 14px; }
+        .tag { display: inline-block; padding: 2px 10px; border: 2px solid var(--c2); border-radius: 4px; font-size: 0.9rem; margin-right: 8px; vertical-align: middle; }
+        .tag-master { background: var(--c4); }
+        .tag-guest { background: var(--c13); }
+
+        h3 { font-size: 1.1rem; margin: 18px 0 6px; padding-bottom: 4px; border-bottom: 2px solid var(--c2); }
+        h3 small { color: var(--c15); font-size: 0.8em; font-weight: normal; margin-left: 6px; }
+
+        /* 項目の行：枠で囲まず、細い線で区切る */
+        .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--c13); }
+        .row label { font-size: 1.05rem; }
+        .row-stack { flex-direction: column; align-items: stretch; gap: 4px; }
+        input[type="text"], select { padding: 9px 10px; border: 2px solid var(--c2); border-radius: 4px; font-size: 1.05rem; outline: none; background: var(--c1); color: var(--c2); }
+        input[type="text"]:focus { background: var(--c13); }
+        input[type="text"]:disabled, select:disabled { color: var(--c15); border-color: var(--c14); }
+        .row input[type="text"] { width: 55%; }
+        .row-stack input[type="text"] { width: 100%; }
+        input.dup { border-color: var(--c7); background: var(--c13); }
+
+        .btn { display: block; width: 100%; padding: 13px; margin-top: 16px; background: var(--c2); color: var(--c1); border: 3px solid var(--c2); border-radius: 6px; font-size: 1.25rem; cursor: pointer; box-shadow: 4px 4px 0 var(--c15); }
+        .btn:not(:disabled):active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--c15); }
+        .btn:disabled { background: var(--c13); border-color: var(--c14); color: var(--c15); box-shadow: none; cursor: not-allowed; }
+        .btn-sub { background: var(--c1); color: var(--c2); }
+        .btn-small { font-size: 1rem; padding: 8px; margin-top: 8px; box-shadow: 3px 3px 0 var(--c15); }
+
+        .warning { color: var(--c19); margin: 12px 0 0; }
+
+        /* リスト入力 */
+        .entry { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+        .entry span { width: 3em; text-align: right; color: var(--c15); flex-shrink: 0; }
+        .entry input { flex: 1; min-width: 0; }
+
+        /* 対戦画面：上の2人の帯 */
+        .players { display: flex; border-bottom: 4px solid var(--c2); flex-shrink: 0; }
+        .player { flex: 1; padding: 8px 10px; text-align: center; background: var(--c13); }
+        .player + .player { border-left: 4px solid var(--c2); }
+        .player.is-turn { background: var(--c4); }
+        .player-role { font-size: 0.85rem; color: var(--c15); }
+        .player.is-turn .player-role { color: var(--c2); }
+        .player-name { font-size: 1.1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .lives { height: 26px; margin-top: 2px; }
+        .lives img { width: 24px; height: 24px; margin: 0 1px; }
+        .lives img.lost { opacity: 0.2; }
+
+        .question { font-size: 1.3rem; text-align: center; margin: 4px 0 8px; }
+        .turn { text-align: center; padding: 8px; margin: 0 0 12px; border: 3px solid var(--c2); border-radius: 4px; font-size: 1.15rem; background: var(--c13); color: var(--c15); }
+        .turn.is-mine { background: var(--c4); color: var(--c2); }
+        .turn.is-over { background: var(--c2); color: var(--c1); }
+
+        #quiz-board { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .quiz-item { background: var(--c1); color: var(--c2); border: 3px solid var(--c2); border-radius: 6px; padding: 14px 6px; font-size: 1.15rem; cursor: pointer; box-shadow: 3px 3px 0 var(--c15); word-break: break-all; }
+        .quiz-item:not([disabled]):active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--c15); }
+        .quiz-item[disabled] { cursor: not-allowed; }
+        #quiz-board.is-waiting .quiz-item:not(.answered) { opacity: 0.55; }
+        /* 結果の色：正解＝緑・セーフ＝黄・ドボン＝赤（ポップアップ・順位表・結果画面でも同じ） */
+        .quiz-item.answered { box-shadow: none; }
+        .quiz-item.is-correct { background: var(--c3); }
+        .quiz-item.is-safe { background: var(--c4); }
+        .quiz-item.is-dobon { background: var(--c7); color: var(--c1); }
+        .quiz-item.is-unknown { background: var(--c13); color: var(--c15); }
+
+        /* 判明した順位（開閉） */
+        .ranking-toggle { display: block; width: 100%; margin-top: 16px; padding: 8px; background: none; border: none; border-top: 2px solid var(--c2); color: var(--c2); font-size: 1rem; cursor: pointer; }
+        .ranking-content { display: none; gap: 12px; padding-top: 4px; }
+        .ranking-board.open .ranking-content { display: flex; }
+        .ranking-col { flex: 1; min-width: 0; }
+        .ranking-col h4 { margin: 0 0 4px; font-size: 0.95rem; text-align: center; }
+        .ranking-col h4 small { display: block; color: var(--c15); font-weight: normal; }
+        .ranking-col ul { list-style: none; padding: 0; margin: 0; }
+        .ranking-col li { padding: 4px 2px; border-bottom: 1px solid var(--c13); font-size: 0.95rem; word-break: break-all; }
+        .ranking-col li .kind { display: inline-block; min-width: 3.2em; color: var(--c15); }
+        .ranking-col li.unknown { color: var(--c14); }
+        .ranking-col li.is-correct .kind { color: var(--c8); }
+        .ranking-col li.is-safe .kind { color: var(--c9); }
+        .ranking-col li.is-dobon .kind { color: var(--c12); }
+
+        /* 窓 */
+        .overlay { display: flex; position: fixed; inset: 0; background: rgba(41, 15, 14, 0.7); z-index: 100; justify-content: center; align-items: center; padding: 16px; overscroll-behavior: none; }
+        .overlay .panel { max-width: 360px; }
+        .rules { margin: 0; padding-left: 1.3em; line-height: 1.6; }
+        .rules li { margin-bottom: 6px; }
+
+        /* 正誤のポップアップ */
+        .flash-popup { position: fixed; inset: 0; display: flex; justify-content: center; align-items: center; z-index: 1000; pointer-events: none; }
+        .flash-popup-text { font-size: 2.1rem; padding: 18px 36px; border: 4px solid var(--c2); border-radius: 6px; box-shadow: 6px 6px 0 rgba(41, 15, 14, 0.6); animation: popIn 0.2s ease-out; text-align: center; white-space: pre-wrap; }
+        .flash-correct { background: var(--c3); color: var(--c2); }
+        .flash-safe { background: var(--c4); color: var(--c2); }
+        .flash-wrong { background: var(--c7); color: var(--c1); }
+        @keyframes popIn { 0% { transform: scale(0.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
     </style>
 </head>
 <body>
@@ -85,161 +134,154 @@
 
 <div class="screen-wrapper">
     <!-- ① ロビー画面 -->
-    <div class="container" id="lobby-screen">
-        <h1>好物当て</h1>
-        
-        <div id="master-badge" class="master-badge" style="display: none;"></div>
-        <div class="status-box" id="lobby-status">サーバーに接続中...</div>
-        
-        <div class="input-group">
-            <label>あなたのお名前:</label>
-            <input type="text" id="player-name" placeholder="名前を入力してください" maxlength="12">
-        </div>
+    <div class="panel" id="lobby-screen">
+        <h1 class="band">好物当て</h1>
+        <div class="panel-body">
+            <p class="status"><span id="master-badge" class="tag" style="display: none;"></span><span id="lobby-status">サーバーに接続中...</span></p>
 
-        <div class="input-group">
-            <h3 style="text-align: left; margin-bottom: 15px;">ルール設定 <span id="rule-lock-msg" style="font-size:0.8em; color:gray; text-shadow: none;"></span></h3>
-            <button id="transfer-master-btn" class="btn-transfer" style="display: none;">マスター権限を相手に譲渡する</button>
-
-            <!-- ★追加: ジャンル入力 -->
-            <div class="flex-input" style="margin-bottom: 15px;">
-                <label style="flex:1;">ジャンル (お題):</label>
-                <input type="text" id="game-genre" placeholder="例: 食べ物" value="食べ物" maxlength="15" style="width: auto; flex: none;">
+            <div class="row">
+                <label for="player-name">あなたの名前</label>
+                <input type="text" id="player-name" placeholder="名前" maxlength="12">
             </div>
 
-            <!-- ★修正: 選択肢を3〜10に変更 -->
-            <div class="flex-input" style="margin-bottom: 15px;">
-                <label style="flex:1;">好きなものの個数:</label>
-                <select id="likes-count" style="width: auto; flex: none;">
+            <h3>ルール<small id="rule-lock-msg"></small></h3>
+            <div class="row">
+                <label for="game-genre">お題</label>
+                <input type="text" id="game-genre" placeholder="例: 食べ物" value="食べ物" maxlength="15">
+            </div>
+            <div class="row">
+                <label for="likes-count">好きなもの</label>
+                <select id="likes-count">
                     <option value="3">3個</option><option value="4">4個</option><option value="5" selected>5個</option><option value="6">6個</option>
                     <option value="7">7個</option><option value="8">8個</option><option value="9">9個</option><option value="10">10個</option>
                 </select>
             </div>
-            <div class="flex-input" style="margin-bottom: 15px;">
-                <label style="flex:1;">セーフの個数:</label>
-                <select id="safes-count" style="width: auto; flex: none;">
+            <div class="row">
+                <label for="safes-count">セーフ</label>
+                <select id="safes-count">
                     <option value="0" selected>0個</option><option value="1">1個</option>
                     <option value="2">2個</option><option value="3">3個</option>
                     <option value="4">4個</option><option value="5">5個</option>
                 </select>
             </div>
-            <div class="flex-input" style="margin-bottom: 15px;">
-                <label style="flex:1;">そうでもないものの個数:</label>
-                <select id="dislikes-count" style="width: auto; flex: none;">
+            <div class="row">
+                <label for="dislikes-count">そうでもないもの</label>
+                <select id="dislikes-count">
                     <option value="3" selected>3個</option><option value="4">4個</option><option value="5">5個</option><option value="6">6個</option>
                     <option value="7">7個</option><option value="8">8個</option><option value="9">9個</option><option value="10">10個</option>
                 </select>
             </div>
-            <div class="flex-input">
-                <label style="flex:1;">ライフの個数:</label>
-                <select id="lives-count" style="width: auto; flex: none;">
+            <div class="row">
+                <label for="lives-count">ライフ</label>
+                <select id="lives-count">
                     <option value="1">1</option><option value="2" selected>2</option><option value="3">3</option>
                 </select>
             </div>
+            <button id="transfer-master-btn" class="btn btn-sub btn-small" style="display: none;">マスターを相手に譲る</button>
+
+            <button id="lobby-ready-btn" class="btn" disabled>この設定で開始</button>
         </div>
-        <button id="lobby-ready-btn" class="btn-primary" disabled>この設定で開始！</button>
     </div>
 
     <!-- ② 入力画面 -->
-    <div class="container" id="setup-screen" style="display: none;">
-        <h1>リスト入力</h1>
-        <div class="status-box" id="setup-status">相手の入力を待っています...</div>
-        
-        <div class="input-group">
-            <!-- ★ジャンル表示 -->
-            <h2 style="text-align: left;">好きな <span class="genre-display-text">---</span></h2>
-            <p style="font-size:0.9em; color:#8b4513; margin-top:-5px; font-weight:bold;">(1位から順に入力してください)</p>
+    <div class="panel" id="setup-screen" style="display: none;">
+        <h1 class="band">リスト入力</h1>
+        <div class="panel-body">
+            <p class="status" id="setup-status">相手の入力を待っています...</p>
+
+            <h3>好きな<span class="genre-display-text">---</span><small>1位から順に</small></h3>
             <div id="likes-container"></div>
-        </div>
-        <div class="input-group" id="safes-group" style="display:none;">
-            <h2 style="text-align: left;">次に好きな</h2>
-            <p style="font-size:0.9em; color:#8b4513; margin-top:-5px; font-weight:bold;">(選ばれてもセーフになるものです)</p>
-            <div id="safes-container"></div>
-        </div>
-        <div class="input-group">
-            <h2 style="text-align: left;">そうでもない <span class="genre-display-text">---</span></h2>
+
+            <div id="safes-group" style="display:none;">
+                <h3>次に好きな<span class="genre-display-text">---</span><small>選ばれても減らない</small></h3>
+                <div id="safes-container"></div>
+            </div>
+
+            <h3>そうでもない<span class="genre-display-text">---</span></h3>
             <div id="dislikes-container"></div>
+
+            <p id="input-warning" class="warning" style="display:none;"></p>
+            <button id="submit-btn" class="btn" disabled>入力を完了する</button>
         </div>
-        <p id="input-warning" class="status-box" style="display:none; background:#ffe0e0; color:#b71c1c;"></p>
-        <button id="submit-btn" class="btn-primary" disabled>入力を完了する</button>
     </div>
 
     <!-- ③ ゲーム画面 -->
-    <div class="container" id="game-screen" style="display: none;">
-        <div id="stats-board">
-            <div class="stat-card" id="p1-stats">
-                <div class="stat-name">先手：待機中...</div>
-                <div class="stat-values">-</div>
+    <div class="panel" id="game-screen" style="display: none;">
+        <div class="players">
+            <div class="player" id="p1-stats">
+                <div class="player-role">先手</div>
+                <div class="player-name">待機中...</div>
+                <div class="lives"></div>
             </div>
-            <div class="stat-card" id="p2-stats">
-                <div class="stat-name">後手：待機中...</div>
-                <div class="stat-values">-</div>
-            </div>
-        </div>
-
-        <div id="ranking-board" class="ranking-board closed">
-            <div class="ranking-header" onclick="toggleRanking()">判明したランキング (タップで開閉)</div>
-            <div class="ranking-content">
-                <div class="ranking-col">
-                    <h4>自分のランキング<br><span style="font-size: 0.8em; font-weight: normal;">(相手が当てたもの)</span></h4>
-                    <ul id="my-ranking-list"></ul>
-                </div>
-                <div class="ranking-col">
-                    <h4>相手のランキング<br><span style="font-size: 0.8em; font-weight: normal;">(自分が当てたもの)</span></h4>
-                    <ul id="opp-ranking-list"></ul>
-                </div>
+            <div class="player" id="p2-stats">
+                <div class="player-role">後手</div>
+                <div class="player-name">待機中...</div>
+                <div class="lives"></div>
             </div>
         </div>
+        <div class="panel-body">
+            <p class="question"><span id="opponent-name-display"></span>の好きな<span class="genre-display-text">---</span>は？</p>
+            <p id="turn-display" class="turn">通信中...</p>
 
-        <!--
-        <div id="game-log"></div>
-        -->
-        
-        <!-- ★ジャンル表示 -->
-        <h2><span id="opponent-name-display"></span>の好きな<span class="genre-display-text">---</span>は？</h2>
-        <p id="turn-display" class="status-box">通信中...</p>
-        
-        <div id="quiz-board"></div>
+            <div id="quiz-board"></div>
+
+            <div id="ranking-board" class="ranking-board">
+                <button class="ranking-toggle" id="ranking-toggle" onclick="toggleRanking()">判明した順位を見る</button>
+                <div class="ranking-content">
+                    <div class="ranking-col">
+                        <h4>自分<small>相手が当てたもの</small></h4>
+                        <ul id="my-ranking-list"></ul>
+                    </div>
+                    <div class="ranking-col">
+                        <h4>相手<small>自分が当てたもの</small></h4>
+                        <ul id="opp-ranking-list"></ul>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 
-<!-- メニューポップアップ -->
+<!-- メニュー -->
 <div id="menuModal" class="overlay" style="display: none;">
-    <div class="container" style="max-width: 320px; padding: 20px;">
-        <h2>メニュー</h2>
-        <div class="modal-grid">
-            <button class="sub-btn" style="background: #28a745;" onclick="switchModal('menuModal', 'rulesModal')">📖 ルール確認</button>
-            <button class="sub-btn" style="background: #d32f2f;" onclick="location.href='favorite_guessr.html'">🚪 退室する</button>
+    <div class="panel">
+        <h2 class="band">メニュー</h2>
+        <div class="panel-body">
+            <button class="btn btn-sub" style="margin-top: 0;" onclick="switchModal('menuModal', 'rulesModal')">ルール</button>
+            <button class="btn btn-sub" onclick="if (confirm('退室しますか？')) location.href='favorite_guessr.html'">退室する</button>
+            <button class="btn" onclick="closeModal('menuModal')">閉じる</button>
         </div>
-        <button class="sub-btn" style="background: #666;" onclick="closeModal('menuModal')">閉じる</button>
     </div>
 </div>
 
-<!-- ルール確認ポップアップ -->
+<!-- ルール -->
 <div id="rulesModal" class="overlay" style="display: none;">
-    <div class="container" style="max-width: 400px; padding: 20px;">
-        <h2>ルール確認</h2>
-        <div style="text-align: left; font-size: 0.95rem; line-height: 1.6; color: #333; font-weight: bold; background: rgba(255,255,255,0.7); padding: 10px; border-radius: 8px; border: 2px dashed #8b4513; margin-bottom: 15px;">
-            <p>1. お互いに「好きなもの」と「そうでもないもの」をリストに入力します。</p>
-            <p>2. 相手が入力したものがシャッフルされて画面に並びます。</p>
-            <p>3. 交互にパネルを選び、相手の「好きなもの」を当ててポイントを稼ぎます（上位ほど高得点）。</p>
-            <p>4. 「そうでもないもの」を選ぶとライフが減り、0になると敗北です。</p>
-            <p style="color: #d32f2f;">※ 先手が有利/不利にならないよう、後手には「チャンス/ラストチャンス」が与えられます！</p>
+    <div class="panel">
+        <h2 class="band">ルール</h2>
+        <div class="panel-body">
+            <ol class="rules">
+                <li>お互いに、お題の「好きなもの」（順位つき）と「そうでもないもの」を書きます。</li>
+                <li>相手の書いたものが混ざって並びます。交互に1つずつ選びます。</li>
+                <li>相手の好きなものを全部当てたら勝ちです。</li>
+                <li>そうでもないものを選ぶとライフが1つ減り、0で負けです。セーフは選んでも減りません。</li>
+                <li>先手が有利にならないよう、後手には最後に1回のチャンスがあります。</li>
+            </ol>
+            <button class="btn" onclick="switchModal('rulesModal', 'menuModal')">戻る</button>
         </div>
-        <button class="sub-btn" style="background: #666;" onclick="switchModal('rulesModal', 'menuModal')">戻る</button>
     </div>
 </div>
 
-    <div id="flash-popup" class="flash-popup" style="display: none;">
+<div id="flash-popup" class="flash-popup" style="display: none;">
     <div id="flash-popup-text" class="flash-popup-text"></div>
 </div>
-    
+
 <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
 <script>
     const socket = io("https://shogi.shioya-soft.com/match-game", { transports: ['websocket'] });
     const urlParams = new URLSearchParams(window.location.search);
     const roomId = urlParams.get('room') || 'default-room';
     const paramName = urlParams.get('name');
-    const clientId = urlParams.get('clientId'); 
+    const clientId = urlParams.get('clientId');
 
     let currentRules = { genre: "食べ物", likesCount: 5, safesCount: 0, dislikesCount: 3, lives: 2 };
     let amILobbyReady = false, amIInputReady = false, amIMaster = false;
@@ -261,16 +303,16 @@
     });
 
     const sendSettings = () => {
-        if(amILobbyReady) return; 
+        if(amILobbyReady) return;
         const nameVal = document.getElementById('player-name').value.trim();
         document.getElementById('lobby-ready-btn').disabled = (nameVal === "");
-        
+
         const data = { playerName: nameVal };
         if (amIMaster) {
             data.rules = {
                 genre: document.getElementById('game-genre').value || "食べ物",
                 likesCount: parseInt(document.getElementById('likes-count').value),
-                safesCount: parseInt(document.getElementById('safes-count').value), // ★追加
+                safesCount: parseInt(document.getElementById('safes-count').value),
                 dislikesCount: parseInt(document.getElementById('dislikes-count').value),
                 lives: parseInt(document.getElementById('lives-count').value)
             };
@@ -281,10 +323,19 @@
     document.getElementById('player-name').addEventListener('input', sendSettings);
     document.getElementById('game-genre').addEventListener('input', sendSettings);
     document.getElementById('likes-count').addEventListener('change', sendSettings);
-    document.getElementById('safes-count').addEventListener('change', sendSettings); // ★追加
+    document.getElementById('safes-count').addEventListener('change', sendSettings);
     document.getElementById('dislikes-count').addEventListener('change', sendSettings);
     document.getElementById('lives-count').addEventListener('change', sendSettings);
     document.getElementById('transfer-master-btn').addEventListener('click', () => socket.emit('transfer master'));
+
+    const ruleFieldIds = ['game-genre', 'likes-count', 'safes-count', 'dislikes-count', 'lives-count'];
+    function showRulesInFields(rules) {
+        document.getElementById('game-genre').value = rules.genre;
+        document.getElementById('likes-count').value = rules.likesCount;
+        document.getElementById('safes-count').value = rules.safesCount || 0;
+        document.getElementById('dislikes-count').value = rules.dislikesCount;
+        document.getElementById('lives-count').value = rules.lives;
+    }
 
     // 部屋が満員（2人）で入れなかったとき
     socket.on('room full', () => {
@@ -299,61 +350,41 @@
         const wasMaster = amIMaster;
         amIMaster = (info.master === socket.id);
         // 新しくマスターになったとき（譲渡・再読み込み）は、今のルールを入力欄に写してから操作できるようにする
-        if (amIMaster && !wasMaster && info.status === 'lobby') {
-            document.getElementById('game-genre').value = info.rules.genre;
-            document.getElementById('likes-count').value = info.rules.likesCount;
-            document.getElementById('safes-count').value = info.rules.safesCount || 0;
-            document.getElementById('dislikes-count').value = info.rules.dislikesCount;
-            document.getElementById('lives-count').value = info.rules.lives;
-        }
+        if (amIMaster && !wasMaster && info.status === 'lobby') showRulesInFields(info.rules);
 
         if (info.status === 'lobby') {
-            document.getElementById('master-badge').style.display = "block";
+            const badge = document.getElementById('master-badge');
+            badge.style.display = "inline-block";
             if (amIMaster) {
-                document.getElementById('master-badge').innerText = "あなたがゲームマスターです";
-                document.getElementById('master-badge').style.background = "#fff3b0";
-                document.getElementById('rule-lock-msg').innerText = "(変更可能)";
-                
-                document.getElementById('game-genre').disabled = amILobbyReady;
-                document.getElementById('likes-count').disabled = amILobbyReady;
-                document.getElementById('safes-count').disabled = amILobbyReady; // ★追加
-                document.getElementById('dislikes-count').disabled = amILobbyReady;
-                document.getElementById('lives-count').disabled = amILobbyReady;
+                badge.innerText = "マスター";
+                badge.className = "tag tag-master";
+                document.getElementById('rule-lock-msg').innerText = "あなたが決められます";
+                ruleFieldIds.forEach(id => document.getElementById(id).disabled = amILobbyReady);
                 document.getElementById('transfer-master-btn').style.display = (oppInfo && !amILobbyReady) ? "block" : "none";
             } else {
-                document.getElementById('master-badge').innerText = "あなたはゲストです";
-                document.getElementById('master-badge').style.background = "#e0e0e0";
-                document.getElementById('rule-lock-msg').innerText = "(マスターのみ変更可)";
-                
-                document.getElementById('game-genre').disabled = true;
-                document.getElementById('likes-count').disabled = true;
-                document.getElementById('safes-count').disabled = true; // ★追加
-                document.getElementById('dislikes-count').disabled = true;
-                document.getElementById('lives-count').disabled = true;
+                badge.innerText = "ゲスト";
+                badge.className = "tag tag-guest";
+                document.getElementById('rule-lock-msg').innerText = "マスターが決めます";
+                ruleFieldIds.forEach(id => document.getElementById(id).disabled = true);
                 document.getElementById('transfer-master-btn').style.display = "none";
-                
-                document.getElementById('game-genre').value = info.rules.genre;
-                document.getElementById('likes-count').value = info.rules.likesCount;
-                document.getElementById('safes-count').value = info.rules.safesCount || 0; // ★追加
-                document.getElementById('dislikes-count').value = info.rules.dislikesCount;
-                document.getElementById('lives-count').value = info.rules.lives;
+                showRulesInFields(info.rules);
             }
 
-            let st = "入室者: 1人（相手を待っています）";
+            let st = "相手を待っています";
             if (oppInfo) {
-                if (amILobbyReady && oppInfo.lobbyReady) st = "両者準備完了！間もなく移動します...";
-                else if (amILobbyReady) st = `あなたは準備OK。${oppInfo.name}を待っています...`;
-                else if (oppInfo.lobbyReady) st = `${oppInfo.name}が準備OK！あなたの準備を待っています。`;
-                else st = `相手(${oppInfo.name})が入室しました。`;
+                if (amILobbyReady && oppInfo.lobbyReady) st = "2人とも準備ができました";
+                else if (amILobbyReady) st = `${oppInfo.name}の準備を待っています`;
+                else if (oppInfo.lobbyReady) st = `${oppInfo.name}は準備ができました`;
+                else st = `${oppInfo.name}が入室しました`;
             }
             document.getElementById('lobby-status').innerText = st;
         }
         if (info.status === 'inputting') {
             let st = "";
             if (oppInfo) {
-                if (amIInputReady && !oppInfo.inputReady) st = `あなたは入力完了！ ${oppInfo.name} を待っています...`;
-                else if (!amIInputReady && oppInfo.inputReady) st = `${oppInfo.name} は入力を終えました！`;
-                else if (!amIInputReady) st = `お互いに入力中です...`;
+                if (amIInputReady && !oppInfo.inputReady) st = `${oppInfo.name}の入力を待っています`;
+                else if (!amIInputReady && oppInfo.inputReady) st = `${oppInfo.name}は入力を終えました`;
+                else if (!amIInputReady) st = `お互いに入力中です`;
             }
             document.getElementById('setup-status').innerText = st;
         }
@@ -365,35 +396,34 @@
         socket.emit('lobby ready', document.getElementById('player-name').value);
     });
 
-    // ★修正: startRank（開始順位）に対応し、セーフの入力枠も生成
     socket.on('start inputting', (rules) => {
         currentRules = rules;
         document.getElementById('lobby-screen').style.display = 'none';
         document.getElementById('setup-screen').style.display = 'flex';
-        
+
         document.querySelectorAll('.genre-display-text').forEach(el => el.innerText = currentRules.genre);
 
-        createInputs('likes-container', 'like', `${currentRules.genre}を入力`, currentRules.likesCount, true, 0);
-        
+        createInputs('likes-container', 'like', currentRules.genre, currentRules.likesCount, true, 0);
+
         if (currentRules.safesCount > 0) {
             document.getElementById('safes-group').style.display = 'block';
-            createInputs('safes-container', 'safe', `ランク外を入力`, currentRules.safesCount, true, currentRules.likesCount);
+            createInputs('safes-container', 'safe', currentRules.genre, currentRules.safesCount, true, currentRules.likesCount);
         } else {
             document.getElementById('safes-group').style.display = 'none';
             document.getElementById('safes-container').innerHTML = "";
         }
 
-        createInputs('dislikes-container', 'dislike', `${currentRules.genre}を入力`, currentRules.dislikesCount, false, 0);
+        createInputs('dislikes-container', 'dislike', currentRules.genre, currentRules.dislikesCount, false, 0);
     });
 
     function createInputs(containerId, className, placeholder, count, isRanked, startRank) {
         const container = document.getElementById(containerId);
-        container.innerHTML = ""; 
+        container.innerHTML = "";
         for (let i = 1; i <= count; i++) {
             const div = document.createElement('div');
-            div.className = 'flex-input';
+            div.className = 'entry';
             const span = document.createElement('span');
-            span.innerText = isRanked ? `${startRank + i}位:` : `・`;
+            span.innerText = isRanked ? `${startRank + i}位` : `・`;
             const input = document.createElement('input');
             input.type = 'text'; input.maxLength = 10; input.className = className;
             input.placeholder = placeholder;
@@ -409,7 +439,7 @@
         const dislikes = Array.from(document.querySelectorAll('.dislike')).filter(i => i.value.trim() !== "");
         const allFilled = likes.length === currentRules.likesCount && safes.length === (currentRules.safesCount || 0) && dislikes.length === currentRules.dislikesCount;
 
-        // 同じ言葉が2回以上あると判定できないので、その欄を赤くして完了できないようにする
+        // 同じ言葉が2回以上あると判定できないので、その欄に印を付けて完了できないようにする
         const inputs = Array.from(document.querySelectorAll('.like, .safe, .dislike'));
         const counts = {};
         inputs.forEach(i => { const v = i.value.trim(); if (v) counts[v] = (counts[v] || 0) + 1; });
@@ -417,10 +447,9 @@
         inputs.forEach(i => {
             const dup = counts[i.value.trim()] > 1;
             if (dup) hasDuplicate = true;
-            i.style.borderColor = dup ? "#d32f2f" : "";
-            i.style.background = dup ? "#ffe0e0" : "";
+            i.classList.toggle('dup', dup);
         });
-        showInputWarning(hasDuplicate ? "同じ言葉が2回以上入っています（赤い欄）。すべて違う言葉にしてください。" : "");
+        showInputWarning(hasDuplicate ? "同じ言葉が2回以上入っています。すべて違う言葉にしてください。" : "");
 
         document.getElementById('submit-btn').disabled = !(allFilled && !hasDuplicate);
     }
@@ -452,14 +481,13 @@
         amILobbyReady = true;
         amIInputReady = true;
         renderGameScreen(data.quizList, data.opponentName);
-        
+
+        // 再接続のときは結果の種類が分からないので、選んだ印だけ付ける
         data.answeredIndexes.forEach(index => {
             const btn = document.getElementById(`btn-${index}`);
             if (btn) {
                 btn.disabled = true;
-                btn.classList.add('answered');
-                btn.style.opacity = "0.5";
-                btn.style.background = "#666";
+                btn.classList.add('answered', 'is-unknown');
             }
         });
     });
@@ -487,21 +515,29 @@
         });
     }
 
-    // 名前など、人が入力した文字をHTMLに埋め込むときに使う
-    function escapeHtml(str) {
-        return String(str ?? "").replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    // 上の帯の1人分（名前とライフのハート）
+    function renderPlayer(elementId, player, isTurn) {
+        const box = document.getElementById(elementId);
+        box.classList.toggle('is-turn', isTurn);
+        box.querySelector('.player-name').textContent = player.name;
+        const lives = Math.max(0, Number(player.data.lives) || 0);
+        const maxLives = Math.max(lives, Number(currentRules.lives) || 0);
+        const livesBox = box.querySelector('.lives');
+        livesBox.innerHTML = "";
+        livesBox.setAttribute('aria-label', `ライフ ${lives}`);
+        for (let i = 0; i < maxLives; i++) {
+            const img = document.createElement('img');
+            img.src = 'image/hart2.png';
+            img.alt = '';
+            if (i >= lives) img.className = 'lost';
+            livesBox.appendChild(img);
+        }
     }
 
     socket.on('sync game state', (state) => {
-        document.getElementById('p1-stats').innerHTML = `
-            <div class="stat-name">先手：${escapeHtml(state.stats.p1.name)}</div>
-            <div class="stat-values">❤️ ${escapeHtml(state.stats.p1.data.lives)}</div>
-        `;
-        document.getElementById('p2-stats').innerHTML = `
-            <div class="stat-name">後手：${escapeHtml(state.stats.p2.name)}</div>
-            <div class="stat-values">❤️ ${escapeHtml(state.stats.p2.data.lives)}</div>
-        `;
-        
+        renderPlayer('p1-stats', state.stats.p1, state.turn === state.p1Id);
+        renderPlayer('p2-stats', state.stats.p2, state.turn === state.p2Id);
+
         const isMeP1 = (socket.id === state.p1Id);
         const myRevealed = isMeP1 ? state.stats.p1.revealed : state.stats.p2.revealed;
         const oppRevealed = isMeP1 ? state.stats.p2.revealed : state.stats.p1.revealed;
@@ -514,10 +550,12 @@
     });
 
     function toggleRanking() {
-        document.getElementById('ranking-board').classList.toggle('closed');
+        const board = document.getElementById('ranking-board');
+        board.classList.toggle('open');
+        document.getElementById('ranking-toggle').innerText = board.classList.contains('open') ? "判明した順位を閉じる" : "判明した順位を見る";
     }
 
-    // ★修正: ドボンも含めたリストを描画し、色分けする
+    // 順位・セーフ・ドボンの並びを描く（判明したものだけ色の付いた印）
     function renderRankingList(elementId, revealedArray) {
         const ul = document.getElementById(elementId);
         ul.innerHTML = "";
@@ -526,84 +564,61 @@
 
         revealedArray.forEach((word, index) => {
             const li = document.createElement('li');
-            let prefix = "";
-            
-            // 順位や種類によって表示を変える
-            if (index < likes) {
-                prefix = `${index + 1}位:`;
-            } else if (index < likes + safes) {
-                prefix = `セーフ:`;
-                if(word) li.style.color = "#28a745"; // 判明時は緑
-            } else {
-                prefix = `ドボン:`;
-                if(word) li.style.color = "#d32f2f"; // 判明時は赤
-            }
+            const kind = document.createElement('span');
+            kind.className = 'kind';
+            let type = "";
+            if (index < likes) { kind.textContent = `${index + 1}位`; type = 'is-correct'; }
+            else if (index < likes + safes) { kind.textContent = `セーフ`; type = 'is-safe'; }
+            else { kind.textContent = `ドボン`; type = 'is-dobon'; }
 
-            if (word) {
-                li.innerText = `${prefix} ${word}`;
-            } else {
-                li.innerText = `${prefix} ？？？`;
-                li.className = 'unknown';
-            }
+            li.appendChild(kind);
+            li.appendChild(document.createTextNode(' ' + (word || '？？？')));
+            li.className = word ? type : 'unknown';
             ul.appendChild(li);
         });
     }
 
     function makeGuess(word, index) {
         socket.emit('make guess', { word: word, index: index });
-        toggleTurnDisplay(false); 
+        toggleTurnDisplay(false);
     }
 
-    // ★修正: guess resultから game-log へのテキスト追加処理を削除
     socket.on('guess result', (data) => {
-        // ここにあった logArea.innerHTML = ... の2行を削除しました
-
         const popup = document.getElementById('flash-popup');
         const popupText = document.getElementById('flash-popup-text');
-        
+        const isMe = data.guesserId === socket.id;
+
         let text = "";
         let className = "";
-        
         if (data.isCorrect) {
-            text = data.guesserId === socket.id ? `正解！ 第${data.rank}位` : `相手が正解！\n(第${data.rank}位)`;
+            text = isMe ? `正解！ 第${data.rank}位` : `相手が正解\n第${data.rank}位`;
             className = 'flash-popup-text flash-correct';
         } else if (data.isSafe) {
-            text = data.guesserId === socket.id ? `セーフ！ 第${data.rank}位\n(惜しい！)` : `相手がセーフ\n(第${data.rank}位)`;
+            text = isMe ? `セーフ 第${data.rank}位` : `相手がセーフ\n第${data.rank}位`;
             className = 'flash-popup-text flash-safe';
         } else {
-            text = data.guesserId === socket.id ? `ドボン...` : `相手がドボン...`;
+            text = isMe ? `ドボン` : `相手がドボン`;
             className = 'flash-popup-text flash-wrong';
         }
-        
+
         popupText.className = className;
         popupText.innerText = text;
         popup.style.display = 'flex';
-        
-        setTimeout(() => {
-            popup.style.display = 'none';
-        }, 1200);
+        setTimeout(() => { popup.style.display = 'none'; }, 1200);
 
-        if (data.guesserId === socket.id) {
+        if (isMe) {
             const btn = document.getElementById(`btn-${data.btnIndex}`);
             if (btn) {
                 btn.disabled = true;
-                btn.classList.add('answered'); 
-                btn.style.opacity = "0.8";
-                
-                if (data.isCorrect) {
-                    btn.style.background = "linear-gradient(to bottom, #d32f2f, #b71c1c)";
-                } else if (data.isSafe) {
-                    btn.style.background = "linear-gradient(to bottom, #28a745, #1e7e34)"; 
-                } else {
-                    btn.style.background = "linear-gradient(to bottom, #607d8b, #455a64)";
-                }
+                btn.classList.add('answered', data.isCorrect ? 'is-correct' : data.isSafe ? 'is-safe' : 'is-dobon');
             }
         }
 
         if (data.isGameOver) {
-            document.getElementById('turn-display').innerText = "ゲーム終了！";
-            document.getElementById('turn-display').style.background = "#ffd700";
-            
+            const display = document.getElementById('turn-display');
+            display.innerText = "ゲーム終了";
+            display.className = "turn is-over";
+
             setTimeout(() => {
                 const resultPayload = {
                     winner: data.winner,
@@ -620,9 +635,10 @@
     function toggleTurnDisplay(isMyTurn) {
         const buttons = document.querySelectorAll('.quiz-item:not(.answered)');
         buttons.forEach(btn => btn.disabled = !isMyTurn);
+        document.getElementById('quiz-board').classList.toggle('is-waiting', !isMyTurn);
         const display = document.getElementById('turn-display');
-        display.innerText = isMyTurn ? "★ あなたの番です" : "相手の番です...";
-        display.style.background = isMyTurn ? "#ffcccc" : "rgba(255, 255, 255, 0.8)";
+        display.innerText = isMyTurn ? "あなたの番です" : "相手の番です";
+        display.className = isMyTurn ? "turn is-mine" : "turn";
     }
 
     function openModal(id) { document.getElementById(id).style.display = 'flex'; }

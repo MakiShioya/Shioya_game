@@ -3,80 +3,113 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content, viewport-fit=cover">
-    <title>好物当て - リザルト</title>
-    
+    <title>好物当て - 結果</title>
+
     <link rel="preload" href="font/setofont.ttf" as="font" type="font/ttf" crossorigin>
-    <link rel="icon" href="image/komiya_icon.png"> 
-    
+    <link rel="icon" href="image/komiya_icon.png">
+
     <style>
+        /* 色はしおやソフトの19色だけ（companion/reference/design-palette.md）。2026-12-19 UI 改修 */
+        :root {
+            --c1:  #D5CBB7; --c2:  #290F0E;
+            --c3:  #7E9963; --c4:  #BFA75F; --c5:  #876399; --c6:  #639995; --c7:  #994C4C;
+            --c8:  #576637; --c9:  #9B8030; --c10: #573866; --c11: #336662; --c12: #812727;
+            --c13: #B4A380; --c14: #84795A; --c15: #655534; --c16: #202020;
+            --c17: #BD8311; --c18: #96430F; --c19: #CA2524;
+        }
         @font-face { font-family: 'SetoFont'; src: url('font/setofont.ttf') format('truetype'); font-display: block; }
-        * { font-family: 'SetoFont', "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif; }
-        body, html { margin: 0; padding: 0; width: 100%; height: 100%; background-color: #2c3e50; -webkit-user-select: none; user-select: none; }
-        #bg-image { position: fixed; top: 0; left: 0; width: 100vw; height: 100%; z-index: -1; background-image: url('image/mujin_haikei.PNG'); background-size: cover; background-position: center; background-repeat: no-repeat; }
-        .overlay { display: flex; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 100; justify-content: center; align-items: center; overscroll-behavior: none; }
-        
-        .modal-box { position: relative; background: #fff8dc; padding: 15px; border-radius: 10px; border: 4px solid #8b4513; text-align: center; width: 95%; max-width: 900px; max-height: 90%; display: flex; flex-direction: column; box-sizing: border-box; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
-        .modal-body { flex: 1; overflow-y: auto; margin: 10px 0; padding: 5px; -webkit-overflow-scrolling: touch; }
-        .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
-        .sub-btn { display: block; width: 100%; padding: 12px 5px; font-size: 1.1rem; background: #432517; color: #ECDBBF; border: 2px solid #ECDBBF; border-radius: 8px; cursor: pointer; font-weight: bold; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
-        .sub-btn:active { transform: scale(0.95); }
-
-        .result-title { font-size: 2rem; color: #8b4513; margin: 0 0 5px 0; text-shadow: 1px 1px 0px #fff; }
-        .genre-title { font-size: 1.2rem; color: #d35400; margin: 0 0 15px 0; font-weight: bold; }
-        .reason-box { background: rgba(255,255,255,0.7); color: #333; padding: 10px; border-radius: 5px; margin-bottom: 15px; font-weight: bold; }
-        
-        .split-container { display: flex; gap: 10px; text-align: left; flex-wrap: wrap; }
-        .player-data-box { flex: 1; min-width: 280px; background: rgba(255, 255, 255, 0.8); border: 2px solid #8b4513; border-radius: 8px; padding: 10px; box-sizing: border-box; }
-        .player-name { font-size: 1.3rem; color: #432517; border-bottom: 2px dashed #8b4513; padding-bottom: 5px; margin-top: 0; }
-        h4 { margin: 10px 0 5px 0; color: #d35400; font-size: 1.1rem; }
-        .list-items { margin: 0; padding-left: 25px; font-size: 0.95rem; line-height: 1.4; color: #333; }
-        .guess-items { margin: 0; padding-left: 0; list-style: none; font-size: 0.9rem; }
-        .guess-items li { display: inline-block; background: #ECDBBF; border: 1px solid #8b4513; border-radius: 15px; padding: 3px 8px; margin: 2px; }
-
-        .perfect { color: #e83e8c; }
-        /* 背景画像(#bg-image, z-index:-1)が body の背景色に隠れないよう body は透明にする（紺色は html 側に残る） */
+        * { font-family: 'SetoFont', "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif; box-sizing: border-box; }
+        html { background-color: var(--c2); }
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; -webkit-user-select: none; user-select: none; color: var(--c2); }
         body { background-color: transparent; }
+        #bg-image { position: fixed; top: 0; left: 0; width: 100vw; height: 100%; z-index: -1; background-image: url('image/mujin_haikei.PNG'); background-size: cover; background-position: center; background-repeat: no-repeat; }
+
+        .screen-wrapper { display: flex; justify-content: center; align-items: center; min-height: 100%; padding: 16px 12px; }
+        .panel { background: var(--c1); border: 4px solid var(--c2); border-radius: 6px; box-shadow: 6px 6px 0 rgba(41, 15, 14, 0.6); width: 100%; max-width: 820px; max-height: calc(100vh - 32px); display: flex; flex-direction: column; overflow: hidden; }
+        .band { border-bottom: 4px solid var(--c2); padding: 12px 16px; margin: 0; font-size: 2rem; text-align: center; flex-shrink: 0; background: var(--c13); color: var(--c2); }
+        .band.win { background: var(--c3); }
+        .band.lose { background: var(--c7); color: var(--c1); }
+        .band.draw { background: var(--c4); }
+        .band.perfect { background: var(--c5); color: var(--c1); }
+        .summary { padding: 10px 16px; text-align: center; border-bottom: 2px solid var(--c2); flex-shrink: 0; }
+        .summary .genre { font-size: 1.15rem; }
+        .summary .reason { color: var(--c15); margin-top: 4px; }
+
+        .panel-body { padding: 4px 16px 12px; overflow-y: auto; flex: 1; }
+        .split { display: flex; flex-wrap: wrap; }
+        .player { flex: 1; min-width: 260px; padding: 8px 4px; }
+        .player + .player { border-left: 2px solid var(--c13); padding-left: 16px; }
+        .player-name { font-size: 1.35rem; margin: 6px 0 4px; padding-bottom: 4px; border-bottom: 2px solid var(--c2); }
+        h4 { margin: 10px 0 4px; font-size: 1rem; color: var(--c15); font-weight: normal; }
+        .list { margin: 0; padding-left: 2em; line-height: 1.5; }
+        ul.list { padding-left: 1.2em; }
+
+        /* 選んだもの：正解＝緑・セーフ＝黄・ドボン＝赤（対戦画面と同じ） */
+        .guesses { list-style: none; margin: 0; padding: 0; }
+        .guesses li { display: inline-block; margin: 3px 2px; padding: 2px 10px; border: 2px solid var(--c2); border-radius: 4px; background: var(--c13); }
+        .guesses li.is-correct { background: var(--c3); }
+        .guesses li.is-safe { background: var(--c4); }
+        .guesses li.is-dobon { background: var(--c7); color: var(--c1); }
+        .legend { color: var(--c15); font-size: 0.85rem; margin-top: 4px; }
+
+        .actions { display: flex; gap: 10px; padding: 12px 16px; border-top: 2px solid var(--c2); flex-shrink: 0; }
+        .btn { flex: 1; padding: 12px 6px; background: var(--c2); color: var(--c1); border: 3px solid var(--c2); border-radius: 6px; font-size: 1.1rem; white-space: nowrap; cursor: pointer; box-shadow: 4px 4px 0 var(--c15); }
+        .btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--c15); }
+        .btn-sub { background: var(--c1); color: var(--c2); }
+
+        @media (max-width: 600px) {
+            .btn { font-size: 1rem; }
+            .player + .player { border-left: none; padding-left: 4px; border-top: 2px solid var(--c13); }
+        }
     </style>
 </head>
 <body>
 
 <div id="bg-image"></div>
 
-<div class="overlay">
-    <div class="modal-box">
-        <h2 id="result-title" class="result-title">判定中...</h2>
-        <div id="genre-title" class="genre-title"></div>
-        <div id="reason-text" class="reason-box"></div>
-        
-        <div class="modal-body">
-            <div class="split-container">
-                <!-- 先手データ -->
-                <div class="player-data-box">
-                    <h3 id="p1-name" class="player-name">先手</h3>
-                    <h4>❤️ 好きな<span class="genre-display-text">---</span></h4>
-                    <ol id="p1-likes" class="list-items"></ol>
-                    <h4>🤔 そうでもない<span class="genre-display-text">---</span></h4>
-                    <ul id="p1-dislikes" class="list-items"></ul>
-                    <h4>👉 相手に対して選んだ予想</h4>
-                    <ul id="p1-guesses" class="guess-items"></ul>
-                </div>
-                
-                <!-- 後手データ -->
-                <div class="player-data-box">
-                    <h3 id="p2-name" class="player-name">後手</h3>
-                    <h4>❤️ 好きな<span class="genre-display-text">---</span></h4>
-                    <ol id="p2-likes" class="list-items"></ol>
-                    <h4>🤔 そうでもない<span class="genre-display-text">---</span></h4>
-                    <ul id="p2-dislikes" class="list-items"></ul>
-                    <h4>👉 相手に対して選んだ予想</h4>
-                    <ul id="p2-guesses" class="guess-items"></ul>
-                </div>
-            </div>
+<div class="screen-wrapper">
+    <div class="panel">
+        <h1 id="result-title" class="band">判定中...</h1>
+        <div class="summary">
+            <div id="genre-title" class="genre"></div>
+            <div id="reason-text" class="reason"></div>
         </div>
 
-        <div class="modal-grid">
-            <button class="sub-btn" style="background: linear-gradient(to bottom, #28a745, #218838);" onclick="exportData()">データを書き出す</button>
-            <button class="sub-btn" style="background: linear-gradient(to bottom, #FF9800 0%, #F57C00 100%);" onclick="location.href='home.html'">ロビーへもどる</button>
+        <div class="panel-body">
+            <div class="split">
+                <div class="player" id="p1-box">
+                    <h2 id="p1-name" class="player-name">先手</h2>
+                    <h4>選んだもの（選んだ順）</h4>
+                    <ul id="p1-guesses" class="guesses"></ul>
+                    <h4>好きな<span class="genre-display-text">---</span></h4>
+                    <ol id="p1-likes" class="list"></ol>
+                    <div class="safes-block">
+                        <h4>次に好きな<span class="genre-display-text">---</span></h4>
+                        <ol id="p1-safes" class="list"></ol>
+                    </div>
+                    <h4>そうでもない<span class="genre-display-text">---</span></h4>
+                    <ul id="p1-dislikes" class="list"></ul>
+                </div>
+                <div class="player" id="p2-box">
+                    <h2 id="p2-name" class="player-name">後手</h2>
+                    <h4>選んだもの（選んだ順）</h4>
+                    <ul id="p2-guesses" class="guesses"></ul>
+                    <h4>好きな<span class="genre-display-text">---</span></h4>
+                    <ol id="p2-likes" class="list"></ol>
+                    <div class="safes-block">
+                        <h4>次に好きな<span class="genre-display-text">---</span></h4>
+                        <ol id="p2-safes" class="list"></ol>
+                    </div>
+                    <h4>そうでもない<span class="genre-display-text">---</span></h4>
+                    <ul id="p2-dislikes" class="list"></ul>
+                </div>
+            </div>
+            <p class="legend">選んだもの：緑＝正解、黄＝セーフ、赤＝ドボン</p>
+        </div>
+
+        <div class="actions">
+            <button class="btn btn-sub" onclick="exportData()">データを書き出す</button>
+            <button class="btn" onclick="location.href='home.html'">ロビーへもどる</button>
         </div>
     </div>
 </div>
@@ -85,6 +118,18 @@
     const resultDataStr = sessionStorage.getItem('shioya_game_result');
     let rawResultData = null;
 
+    // 人が入力した文字は textContent で入れる（HTMLとして解釈させない）
+    function fillList(elementId, items, classify) {
+        const el = document.getElementById(elementId);
+        el.innerHTML = "";
+        (items || []).forEach(item => {
+            const li = document.createElement('li');
+            li.textContent = item;
+            if (classify) li.className = classify(item);
+            el.appendChild(li);
+        });
+    }
+
     if (resultDataStr) {
         rawResultData = JSON.parse(resultDataStr);
         const data = rawResultData.finalData;
@@ -92,58 +137,69 @@
         const resultEl = document.getElementById('result-title');
         document.getElementById('reason-text').innerText = rawResultData.reason;
 
-        // ★追加: お題（ジャンル）の表示
         const genreText = data.genre || "もの";
-        document.getElementById('genre-title').innerText = `お題：【 ${genreText} 】`;
+        document.getElementById('genre-title').innerText = `お題：${genreText}`;
         document.querySelectorAll('.genre-display-text').forEach(el => el.innerText = genreText);
 
         if (rawResultData.winner === 'perfect') {
-            resultEl.innerText = "✨ 尊い絆 (パーフェクト) ✨";
-            resultEl.className = "result-title perfect";
+            resultEl.innerText = "パーフェクト";
+            resultEl.className = "band perfect";
         } else if (rawResultData.winner === 'draw') {
-            resultEl.innerText = "🤝 引き分け";
+            resultEl.innerText = "引き分け";
+            resultEl.className = "band draw";
         } else if (rawResultData.winner === rawResultData.myId) {
-            resultEl.innerText = "🏆 YOU WIN!";
+            resultEl.innerText = "あなたの勝ち";
+            resultEl.className = "band win";
         } else {
-            resultEl.innerText = "💀 YOU LOSE";
+            resultEl.innerText = "あなたの負け";
+            resultEl.className = "band lose";
         }
 
-        // 人が入力した文字はHTMLとして解釈させず、文字のまま表示する
-        const escapeHtml = (str) => String(str ?? "").replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-        const toListHtml = (items) => items.map(item => `<li>${escapeHtml(item)}</li>`).join('');
-
-        const populatePlayerInfo = (playerId, playerData) => {
-            document.getElementById(`${playerId}-name`).innerText = playerData.name;
-
-            document.getElementById(`${playerId}-likes`).innerHTML = toListHtml(playerData.likes);
-
-            document.getElementById(`${playerId}-dislikes`).innerHTML = toListHtml(playerData.dislikes);
-
-            const guessesHtml = playerData.guesses.length > 0
-                ? toListHtml(playerData.guesses)
-                : "<li>(選択なし)</li>";
-            document.getElementById(`${playerId}-guesses`).innerHTML = guessesHtml;
+        // 選んだもの（自分の予想）は、相手のリストのどこにあったかで色を付ける
+        const classifyAgainst = (opp) => (word) => {
+            if ((opp.likes || []).includes(word)) return 'is-correct';
+            if ((opp.safes || []).includes(word)) return 'is-safe';
+            return 'is-dobon';
         };
 
-        populatePlayerInfo('p1', data.p1);
-        populatePlayerInfo('p2', data.p2);
+        const populatePlayerInfo = (key, me, opp) => {
+            document.getElementById(`${key}-name`).textContent = me.name;
+            fillList(`${key}-likes`, me.likes);
+            fillList(`${key}-dislikes`, me.dislikes);
+            const safes = me.safes || [];
+            const safesBlock = document.querySelector(`#${key}-box .safes-block`);
+            safesBlock.style.display = safes.length ? 'block' : 'none';
+            // セーフは好きなものの続きの順位
+            const safesOl = document.getElementById(`${key}-safes`);
+            safesOl.start = (me.likes || []).length + 1;
+            fillList(`${key}-safes`, safes);
+
+            if (me.guesses && me.guesses.length > 0) {
+                fillList(`${key}-guesses`, me.guesses, classifyAgainst(opp));
+            } else {
+                fillList(`${key}-guesses`, ["なし"]);
+            }
+        };
+
+        populatePlayerInfo('p1', data.p1, data.p2);
+        populatePlayerInfo('p2', data.p2, data.p1);
     } else {
         document.getElementById('result-title').innerText = "データが見つかりません";
     }
 
     function exportData() {
-        if (!rawResultData) return alert("エクスポートするデータがありません。");
-        
+        if (!rawResultData) return alert("書き出すデータがありません。");
+
         const jsonString = JSON.stringify(rawResultData);
         const blob = new Blob([jsonString], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        
+
         const date = new Date();
         const dateStr = `${date.getFullYear()}${(date.getMonth()+1).toString().padStart(2,'0')}${date.getDate().toString().padStart(2,'0')}`;
         a.download = `shioya_game_result_${dateStr}.json`;
-        
+
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);

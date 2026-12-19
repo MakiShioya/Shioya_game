@@ -5,105 +5,47 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content, viewport-fit=cover">
     <title>好物当て - エントランス</title>
     
-    <!-- しおや将棋のフォントとアイコン設定 -->
     <link rel="preload" href="font/setofont.ttf" as="font" type="font/ttf" crossorigin>
     <link rel="icon" href="image/komiya_icon.png"> 
     
     <style>
-        @font-face {
-            font-family: 'SetoFont';
-            src: url('font/setofont.ttf') format('truetype');
-            font-display: block;
+        /* 色はしおやソフトの19色だけ（companion/reference/design-palette.md）。2026-12-19 UI 改修 */
+        :root {
+            --c1:  #D5CBB7; --c2:  #290F0E;
+            --c3:  #7E9963; --c4:  #BFA75F; --c5:  #876399; --c6:  #639995; --c7:  #994C4C;
+            --c8:  #576637; --c9:  #9B8030; --c10: #573866; --c11: #336662; --c12: #812727;
+            --c13: #B4A380; --c14: #84795A; --c15: #655534; --c16: #202020;
+            --c17: #BD8311; --c18: #96430F; --c19: #CA2524;
         }
-
-        * {
-            font-family: 'SetoFont', "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
-            box-sizing: border-box;
-        }
-        
-        body, html {
-            margin: 0; padding: 0; width: 100%; height: 100%;
-            background-color: #2c3e50;
-            -webkit-user-select: none; user-select: none;
-        }
-
-        #bg-image {
-            position: fixed; top: 0; left: 0; width: 100vw; height: 100%; z-index: -1;
-            background-image: url('image/mujin_haikei.PNG');
-            background-size: cover; background-position: center; background-repeat: no-repeat;
-        }
-
-        .overlay {
-            display: flex; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.5); z-index: 100;
-            justify-content: center; align-items: center; overscroll-behavior: none;
-        }
-
-        /* メインコンテナ：少しスリムに調整 */
-        .modal-box {
-            position: relative; background: #fff8dc; padding: 20px;
-            border-radius: 10px; border: 4px solid #8b4513; text-align: center;
-            width: 90%; max-width: 360px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
-        }
-
-        h1 {
-            font-size: 1.6rem; color: #8b4513; margin-top: 0; margin-bottom: 15px;
-            text-shadow: 1px 1px 0px #fff;
-        }
-
-        .input-group { margin-bottom: 15px; text-align: left; }
-        .input-group label { display: block; margin-bottom: 5px; font-weight: bold; color: #8b4513; font-size: 1rem; }
-        
-        input[type="text"] {
-            width: 100%; padding: 10px; border: 2px solid #8b4513; border-radius: 8px;
-            font-size: 1.1rem; background: #fff; color: #333; text-align: center; outline: none;
-        }
-
-        /* テンキー表示エリアを少しコンパクトに */
-        .room-display {
-            font-size: 2rem; letter-spacing: 10px; background: #432517; padding: 10px;
-            border-radius: 8px; margin-bottom: 10px; min-height: 40px; color: #ECDBBF;
-            text-align: center; border: 3px inset #8b4513;
-        }
-
-        /* テンキー：ボタンの間隔とサイズを縮小 */
-        .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 15px; }
-        
-        .keypad button {
-            padding: 10px 0; font-size: 1.2rem; font-weight: bold;
-            background: linear-gradient(to bottom, #8b4513, #5e3522);
-            color: #ECDBBF; border: 2px solid #ECDBBF; border-radius: 8px;
-            cursor: pointer; box-shadow: 0 3px 4px rgba(0,0,0,0.3);
-            text-shadow: 1px 1px 2px #432517;
-        }
-        .keypad button:active { transform: scale(0.95); box-shadow: none; }
-        
-        .keypad .key-c { background: linear-gradient(to bottom, #e83e8c, #c2185b); }
-        .keypad .key-del { background: linear-gradient(to bottom, #6c757d, #495057); }
-
-        /* 入室ボタン */
-        #enter-btn {
-            padding: 12px; background: linear-gradient(to bottom, #FF9800 0%, #F57C00 100%);
-            color: #fff; border: 3px solid #ECDBBF; border-radius: 10px;
-            width: 100%; font-size: 1.3rem; font-weight: bold; cursor: pointer;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.3); text-shadow: 1px 1px 2px #432517;
-            margin-bottom: 10px;
-        }
-        #enter-btn:disabled {
-            background: #ccc; border-color: #999; color: #666; text-shadow: none;
-            cursor: not-allowed; box-shadow: none;
-        }
-
-        /* homeへ戻るボタン：しおや将棋のサブボタン風 */
-        .btn-back {
-            background: #666; color: #ECDBBF; border: none; padding: 8px;
-            border-radius: 5px; width: 100%; font-size: 0.9rem; font-weight: bold;
-            cursor: pointer; opacity: 0.8;
-        }
-        .btn-back:hover { opacity: 1; }
-        /* 背景画像(#bg-image, z-index:-1)が body の背景色に隠れないよう body は透明にする（紺色は html 側に残る） */
+        @font-face { font-family: 'SetoFont'; src: url('font/setofont.ttf') format('truetype'); font-display: block; }
+        * { font-family: 'SetoFont', "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif; box-sizing: border-box; }
+        html { background-color: var(--c2); }
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; -webkit-user-select: none; user-select: none; color: var(--c2); }
+        /* 背景画像(#bg-image, z-index:-1)が body の背景色に隠れないよう body は透明にする */
         body { background-color: transparent; }
+        #bg-image { position: fixed; top: 0; left: 0; width: 100vw; height: 100%; z-index: -1; background-image: url('image/mujin_haikei.PNG'); background-size: cover; background-position: center; background-repeat: no-repeat; }
+
+        .overlay { display: flex; position: fixed; inset: 0; justify-content: center; align-items: center; padding: 12px; overscroll-behavior: none; }
+        .panel { background: var(--c1); border: 4px solid var(--c2); border-radius: 6px; box-shadow: 6px 6px 0 rgba(41, 15, 14, 0.6); width: 100%; max-width: 340px; overflow: hidden; }
+        .band { background: var(--c6); color: var(--c2); border-bottom: 4px solid var(--c2); padding: 10px 16px; margin: 0; font-size: 1.5rem; text-align: center; }
+        .panel-body { padding: 14px 16px 16px; }
+
+        label { display: block; margin: 0 0 4px; font-size: 1rem; }
+        input[type="text"] { width: 100%; padding: 9px 10px; margin-bottom: 14px; border: 2px solid var(--c2); border-radius: 4px; font-size: 1.1rem; background: var(--c1); color: var(--c2); text-align: center; outline: none; }
+        input[type="text"]:focus { background: var(--c13); }
+
+        .room-display { font-size: 2rem; letter-spacing: 10px; padding: 6px 0 6px 10px; margin-bottom: 8px; color: var(--c1); background: var(--c2); border-radius: 4px; text-align: center; }
+
+        .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
+        .keypad button { padding: 9px 0; font-size: 1.25rem; background: var(--c1); color: var(--c2); border: 2px solid var(--c2); border-radius: 4px; cursor: pointer; box-shadow: 2px 2px 0 var(--c15); }
+        .keypad button:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--c15); }
+        .keypad .key-sub { background: var(--c13); font-size: 1rem; }
+
+        #enter-btn { display: block; width: 100%; padding: 12px; margin-bottom: 10px; background: var(--c2); color: var(--c1); border: 3px solid var(--c2); border-radius: 6px; font-size: 1.25rem; cursor: pointer; box-shadow: 4px 4px 0 var(--c15); }
+        #enter-btn:not(:disabled):active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--c15); }
+        #enter-btn:disabled { background: var(--c13); border-color: var(--c14); color: var(--c15); box-shadow: none; cursor: not-allowed; }
+
+        .btn-back { display: block; width: 100%; padding: 6px; background: none; border: none; color: var(--c15); font-size: 0.95rem; cursor: pointer; text-decoration: underline; }
     </style>
 </head>
 <body>
@@ -111,16 +53,13 @@
 <div id="bg-image"></div>
 
 <div class="overlay">
-    <div class="modal-box">
-        <h1>好物当て</h1>
+    <div class="panel">
+        <h1 class="band">好物当て</h1>
+        <div class="panel-body">
+            <label for="entry-name">あなたの名前</label>
+            <input type="text" id="entry-name" placeholder="名前" maxlength="8">
 
-        <div class="input-group">
-            <label>あなたのお名前</label>
-            <input type="text" id="entry-name" placeholder="なまえを入力" maxlength="8">
-        </div>
-
-        <div class="input-group">
-            <label>ルーム番号 (4桁)</label>
+            <label>ルーム番号（4桁）</label>
             <div class="room-display" id="room-display">----</div>
             <div class="keypad">
                 <button onclick="inputDigit('1')">1</button>
@@ -132,14 +71,14 @@
                 <button onclick="inputDigit('7')">7</button>
                 <button onclick="inputDigit('8')">8</button>
                 <button onclick="inputDigit('9')">9</button>
-                <button onclick="clearDigits()" class="key-c">C</button>
+                <button onclick="clearDigits()" class="key-sub">全部消す</button>
                 <button onclick="inputDigit('0')">0</button>
-                <button onclick="deleteDigit()" class="key-del">消</button>
+                <button onclick="deleteDigit()" class="key-sub">1字消す</button>
             </div>
-        </div>
 
-        <button id="enter-btn" disabled>対局室へ入る</button>
-        <button class="btn-back" onclick="location.href='home.html'">ロビーへ戻る</button>
+            <button id="enter-btn" disabled>対局室へ入る</button>
+            <button class="btn-back" onclick="location.href='home.html'">ロビーへ戻る</button>
+        </div>
     </div>
 </div>
 
